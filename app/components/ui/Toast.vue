@@ -22,6 +22,9 @@ function getToastIcon(type) {
                 <div v-for="toast in toasts" :key="toast.id" class="toast" :class="`toast--${toast.type}`" role="status" aria-atomic="true">
                     <component :is="getToastIcon(toast.type)" class="toast__icon" :size="18" :stroke-width="1.75" aria-hidden="true" />
                     <span class="toast__message">{{ toast.message }}</span>
+                    <a v-if="toast.actionUrl" :href="toast.actionUrl" target="_blank" rel="noopener noreferrer" class="toast__action">
+                        {{ toast.actionLabel || 'Open' }}
+                    </a>
                     <button type="button" class="toast__close" aria-label="Dismiss" @click="remove(toast.id)">
                         <X :size="14" :stroke-width="1.75" aria-hidden="true" />
                     </button>
@@ -102,6 +105,19 @@ function getToastIcon(type) {
     flex: 1;
     min-width: 0;
     color: var(--color-surface-200);
+}
+
+.toast__action {
+    flex-shrink: 0;
+    color: var(--color-brand);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: color 500ms ease-in-out;
+}
+
+.toast__action:hover {
+    color: var(--color-brand-hover);
 }
 
 .toast__close {

@@ -613,15 +613,9 @@ function goBack() {
 
 .watch-page__nav {
     display: flex;
-    flex-wrap: wrap;
     gap: 10px;
     justify-content: space-between;
-}
-
-@media (max-width: 480px) {
-    .watch-page__nav {
-        justify-content: stretch;
-    }
+    align-items: center;
 }
 
 .watch-page__nav-icon {

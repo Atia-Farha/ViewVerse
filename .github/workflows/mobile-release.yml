@@ -18,11 +18,11 @@ jobs:
     android:
         runs-on: ubuntu-latest
         steps:
-            - uses: actions/checkout@v4
-            - uses: actions/setup-node@v4
+            - uses: actions/checkout@v5
+            - uses: actions/setup-node@v5
               with:
                   node-version: 24
-            - uses: actions/setup-java@v4
+            - uses: actions/setup-java@v5
               with:
                   distribution: temurin
                   java-version: 21
@@ -31,6 +31,8 @@ jobs:
               env:
                   NUXT_PUBLIC_TMDB_TOKEN: ${{ secrets.NUXT_PUBLIC_TMDB_TOKEN }}
             - run: npx cap add android && node scripts/patch-android.mjs && npx cap sync android && npx capacitor-assets generate --android --iconBackgroundColor '#07070a' --splashBackgroundColor '#07070a'
+              env:
+                  APP_VERSION: ${{ github.event.inputs.tag || github.ref_name }}
             - run: |
                   if [ -n "$KEYSTORE_B64" ]; then
                     echo "$KEYSTORE_B64" | base64 -d > /tmp/release.keystore
@@ -54,16 +56,19 @@ jobs:
                   KEY_ALIAS_VAL: ${{ secrets.ANDROID_KEY_ALIAS }}
                   KEY_PASS_VAL: ${{ secrets.ANDROID_KEY_PASSWORD }}
             - run: cp android/app/build/outputs/apk/release/app-release.apk ViewVerse-Android.apk
-            - uses: actions/upload-artifact@v4
+            - run: (cd .output/public && zip -r ../../dist.zip .)
+            - uses: actions/upload-artifact@v5
               with:
                   name: ViewVerse-Android
-                  path: ViewVerse-Android.apk
+                  path: |
+                      ViewVerse-Android.apk
+                      dist.zip
 
     ios:
         runs-on: macos-latest
         steps:
-            - uses: actions/checkout@v4
-            - uses: actions/setup-node@v4
+            - uses: actions/checkout@v5
+            - uses: actions/setup-node@v5
               with:
                   node-version: 24
             - run: npm i -g pnpm && pnpm install --frozen-lockfile
@@ -85,7 +90,7 @@ jobs:
                     PROFILE_UUID=$(/usr/libexec/PlistBuddy -c 'Print :UUID' /dev/stdin <<< $(security cms -D -i /tmp/profile.mobileprovision))
                     mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
                     cp /tmp/profile.mobileprovision "$HOME/Library/MobileDevice/Provisioning Profiles/$PROFILE_UUID.mobileprovision"
-                    xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' DEVELOPMENT_TEAM="$IOS_TEAM_ID" archive -archivePath build/App.xcarchive
+                    xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' DEVELOPMENT_TEAM="$IOS_TEAM_ID" MARKETING_VERSION="${APP_VER#v}" archive -archivePath build/App.xcarchive
                     cat > /tmp/ExportOptions.plist <<EOF
                   <?xml version="1.0" encoding="UTF-8"?>
                   <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -97,17 +102,18 @@ jobs:
                     xcodebuild -exportArchive -archivePath build/App.xcarchive -exportOptionsPlist /tmp/ExportOptions.plist -exportPath build/export
                     cp build/export/*.ipa ViewVerse-iOS.ipa
                   else
-                    xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" archive -archivePath build/App.xcarchive
+                    xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" MARKETING_VERSION="${APP_VER#v}" archive -archivePath build/App.xcarchive
                     mkdir -p Payload
                     cp -r build/App.xcarchive/Products/Applications/App.app Payload/
                     zip -r ViewVerse-iOS.ipa Payload
                   fi
               env:
+                  APP_VER: ${{ github.event.inputs.tag || github.ref_name }}
                   IOS_CERT_B64: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
                   IOS_CERT_PASS: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
                   IOS_PROFILE_B64: ${{ secrets.IOS_PROVISION_PROFILE_BASE64 }}
                   IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
-            - uses: actions/upload-artifact@v4
+            - uses: actions/upload-artifact@v5
               with:
                   name: ViewVerse-iOS
                   path: ViewVerse-iOS.ipa
@@ -116,7 +122,7 @@ jobs:
         needs: [android, ios]
         runs-on: ubuntu-latest
         steps:
-            - uses: actions/download-artifact@v4
+            - uses: actions/download-artifact@v5
               with:
                   merge-multiple: true
             - uses: softprops/action-gh-release@v2
@@ -125,3 +131,4 @@ jobs:
                   files: |
                       ViewVerse-Android.apk
                       ViewVerse-iOS.ipa
+                      dist.zip

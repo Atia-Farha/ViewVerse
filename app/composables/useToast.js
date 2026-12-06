@@ -5,9 +5,9 @@ const DEFAULT_DURATION = 4000;
 export function useToast() {
     const toasts = useState('toast:items', () => []);
 
-    function add({ message, type = 'info', duration = DEFAULT_DURATION }) {
+    function add({ message, type = 'info', duration = DEFAULT_DURATION, actionLabel = '', actionUrl = '' }) {
         const id = ++_id;
-        toasts.value = [...toasts.value, { id, message, type, duration }];
+        toasts.value = [...toasts.value, { id, message, type, duration, actionLabel, actionUrl }];
 
         if (duration > 0 && typeof window !== 'undefined') {
             setTimeout(() => remove(id), duration);
