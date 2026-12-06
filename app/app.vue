@@ -2,9 +2,16 @@
 import { Capacitor, CapacitorHttp } from '@capacitor/core';
 
 const router = useRouter();
-const { info: toastInfo, warning: toastWarning } = useToast();
+const { info: toastInfo, success: toastSuccess, warning: toastWarning } = useToast();
 
 async function checkOtaUpdate(CapApp, CapacitorUpdater) {
+    const current = await CapacitorUpdater.current();
+    const activeOta = current?.bundle?.version;
+    if (activeOta && activeOta !== 'builtin' && localStorage.getItem('viewverse:ota:notified') !== activeOta) {
+        localStorage.setItem('viewverse:ota:notified', activeOta);
+        toastSuccess(`Updated to ViewVerse ${activeOta}`);
+    }
+
     const res = await CapacitorHttp.get({ url: 'https://github.com/Atia-Farha/ViewVerse/releases/latest' });
     if (typeof res.url !== 'string' || !res.url.startsWith('https://github.com/Atia-Farha/ViewVerse/releases/tag/')) return;
     const tag = res.url.split('/tag/')[1]?.split(/[?#]/)[0];
@@ -21,15 +28,14 @@ async function checkOtaUpdate(CapApp, CapacitorUpdater) {
         return;
     }
 
-    const current = await CapacitorUpdater.current();
-    const installedVersion = localStorage.getItem('viewverse:ota:version') || current?.bundle?.version;
-    if (installedVersion === tag) return;
+    const installedVersion = localStorage.getItem('viewverse:ota:version') || activeOta;
+    if (installedVersion === tag || nativeVersion === tag.replace(/^v/, '')) return;
 
     const bundle = await CapacitorUpdater.download({
         url: 'https://github.com/Atia-Farha/ViewVerse/releases/latest/download/dist.zip',
         version: tag,
     });
-    await CapacitorUpdater.set(bundle);
+    await CapacitorUpdater.next({ id: bundle.id });
     localStorage.setItem('viewverse:ota:version', tag);
     toastInfo(`ViewVerse ${tag} downloaded — restart app to apply.`);
 }
@@ -43,7 +49,7 @@ onMounted(async () => {
     const [{ App: CapApp }, { StatusBar, Style }, { ScreenOrientation }, { CapacitorUpdater }] = await Promise.all([import('@capacitor/app'), import('@capacitor/status-bar'), import('@capacitor/screen-orientation'), import('@capgo/capacitor-updater')]);
 
     CapacitorUpdater.notifyAppReady().catch(() => {});
-    checkOtaUpdate(CapApp, CapacitorUpdater).catch(() => {});
+    checkOtaUpdate(CapApp, CapacitorUpdater).catch((err) => console.warn('[OTA]', err));
 
     StatusBar.setOverlaysWebView({ overlay: false }).catch(() => {});
     StatusBar.setBackgroundColor({ color: '#07070a' }).catch(() => {});
