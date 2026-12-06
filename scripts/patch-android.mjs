@@ -98,10 +98,11 @@ if (!manifest.includes('usesCleartextTraffic')) {
     fs.writeFileSync(manifestPath, manifest);
 }
 
+const gradlePath = 'android/app/build.gradle';
+let gradle = fs.readFileSync(gradlePath, 'utf8');
+gradle = gradle.replace('minifyEnabled true', 'minifyEnabled false');
 const appVersion = (process.env.APP_VERSION || '').replace(/^v/, '');
 if (appVersion) {
-    const gradlePath = 'android/app/build.gradle';
-    let gradle = fs.readFileSync(gradlePath, 'utf8');
     gradle = gradle.replace(/versionName\s+"[^"]*"/, `versionName "${appVersion}"`);
-    fs.writeFileSync(gradlePath, gradle);
 }
+fs.writeFileSync(gradlePath, gradle);
