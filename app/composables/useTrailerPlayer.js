@@ -2,6 +2,9 @@ const YT_ORIGIN = 'https://www.youtube-nocookie.com';
 
 export function useTrailerPlayer() {
     const trailerRef = ref(null);
+    const isPlaying = ref(false);
+
+    useWakeLock(isPlaying);
 
     function onTrailerLoad() {
         trailerRef.value?.contentWindow?.postMessage(JSON.stringify({ event: 'listening' }), YT_ORIGIN);
@@ -16,7 +19,13 @@ export function useTrailerPlayer() {
             return;
         }
 
-        if ((data?.event === 'infoDelivery' && data.info?.playerState === 0) || (data?.event === 'onStateChange' && data.info === 0)) {
+        const state = data?.event === 'infoDelivery' ? data.info?.playerState : data?.event === 'onStateChange' ? data.info : undefined;
+        if (state === 1) {
+            isPlaying.value = true;
+        } else if (state === 0 || state === 2 || state === -1) {
+            isPlaying.value = false;
+        }
+        if (state === 0) {
             trailerRef.value?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'stopVideo', args: [] }), YT_ORIGIN);
         }
     }

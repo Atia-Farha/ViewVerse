@@ -6,7 +6,9 @@ import android.content.pm.ActivityInfo;
 import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.WindowManager;
 import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -54,6 +56,20 @@ public class MainActivity extends BridgeActivity {
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
 
+        // ponytail: native keep-screen-on bridge so Android WebView doesn't rely on navigator.wakeLock
+        webView.addJavascriptInterface(new Object() {
+            @JavascriptInterface
+            public void setKeepScreenOn(boolean keepOn) {
+                runOnUiThread(() -> {
+                    if (keepOn) {
+                        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                    } else {
+                        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                    }
+                });
+            }
+        }, "AndroidKeepAwake");
+
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public void onShowCustomView(View view, CustomViewCallback callback) {
@@ -62,6 +78,7 @@ public class MainActivity extends BridgeActivity {
                     return;
                 }
                 customView = view;
+                customView.setKeepScreenOn(true);
                 customViewCallback = callback;
                 ((FrameLayout) getWindow().getDecorView()).addView(
                     customView,

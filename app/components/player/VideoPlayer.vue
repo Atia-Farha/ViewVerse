@@ -58,6 +58,8 @@ const activeSrc = computed(() => srcForProvider(activeProvider.value));
 const safeSrc = computed(() => (isSafeUrl(activeSrc.value) ? activeSrc.value : ''));
 const isBlockedSrc = computed(() => Boolean(activeSrc.value) && !safeSrc.value);
 
+useWakeLock(computed(() => Boolean(safeSrc.value) && !hasError.value));
+
 function clearBingeapiFailTimer() {
     if (bingeapiFailTimer) {
         clearTimeout(bingeapiFailTimer);

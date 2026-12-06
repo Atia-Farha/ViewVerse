@@ -57,7 +57,7 @@ jobs:
                   KEY_PASS_VAL: ${{ secrets.ANDROID_KEY_PASSWORD }}
             - run: cp android/app/build/outputs/apk/release/app-release.apk ViewVerse-Android.apk
             - run: (cd .output/public && zip -r ../../dist.zip .) && sha256sum dist.zip | awk '{print $1}' > dist.zip.sha256
-            - uses: actions/upload-artifact@v5
+            - uses: actions/upload-artifact@v6
               with:
                   name: ViewVerse-Android
                   path: |
@@ -78,6 +78,7 @@ jobs:
                   NUXT_PUBLIC_TMDB_TOKEN: ${{ secrets.NUXT_PUBLIC_TMDB_TOKEN }}
             - run: |
                   npx cap add ios
+                  node scripts/patch-ios.mjs
                   /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" ios/App/App/Info.plist || true
                   /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity:NSAllowsArbitraryLoads bool true" ios/App/App/Info.plist || /usr/libexec/PlistBuddy -c "Set :NSAppTransportSecurity:NSAllowsArbitraryLoads true" ios/App/App/Info.plist
                   npx cap sync ios && npx capacitor-assets generate --ios --iconBackgroundColor '#07070a' --splashBackgroundColor '#07070a'
@@ -118,7 +119,7 @@ jobs:
                   IOS_CERT_PASS: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
                   IOS_PROFILE_B64: ${{ secrets.IOS_PROVISION_PROFILE_BASE64 }}
                   IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
-            - uses: actions/upload-artifact@v5
+            - uses: actions/upload-artifact@v6
               with:
                   name: ViewVerse-iOS
                   path: ViewVerse-iOS.ipa
@@ -127,10 +128,10 @@ jobs:
         needs: [android, ios]
         runs-on: ubuntu-latest
         steps:
-            - uses: actions/download-artifact@v5
+            - uses: actions/download-artifact@v6
               with:
                   merge-multiple: true
-            - uses: softprops/action-gh-release@v2
+            - uses: softprops/action-gh-release@v3
               with:
                   tag_name: ${{ github.event.inputs.tag || github.ref_name }}
                   files: |
