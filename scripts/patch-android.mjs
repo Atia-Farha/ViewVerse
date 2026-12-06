@@ -15,7 +15,6 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
-import com.getcapacitor.BridgeWebChromeClient;
 
 public class MainActivity extends BridgeActivity {
 
@@ -32,16 +31,30 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    private void exitFullscreen() {
+        if (customView == null) return;
+        ((FrameLayout) getWindow().getDecorView()).removeView(customView);
+        customView = null;
+        if (customViewCallback != null) {
+            customViewCallback.onCustomViewHidden();
+            customViewCallback = null;
+        }
+        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+        setFullscreenBars(false);
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (getBridge() == null || getBridge().getWebView() == null) return;
+
         WebView webView = getBridge().getWebView();
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
         WebSettings settings = webView.getSettings();
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
 
-        webView.setWebChromeClient(new BridgeWebChromeClient(getBridge()) {
+        webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public void onShowCustomView(View view, CustomViewCallback callback) {
                 if (customView != null) {
@@ -50,27 +63,17 @@ public class MainActivity extends BridgeActivity {
                 }
                 customView = view;
                 customViewCallback = callback;
-                FrameLayout decor = (FrameLayout) getWindow().getDecorView();
-                decor.addView(customView, new FrameLayout.LayoutParams(
-                    FrameLayout.LayoutParams.MATCH_PARENT,
-                    FrameLayout.LayoutParams.MATCH_PARENT
-                ));
+                ((FrameLayout) getWindow().getDecorView()).addView(
+                    customView,
+                    new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
+                );
                 setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
                 setFullscreenBars(true);
             }
 
             @Override
             public void onHideCustomView() {
-                if (customView == null) return;
-                FrameLayout decor = (FrameLayout) getWindow().getDecorView();
-                decor.removeView(customView);
-                customView = null;
-                if (customViewCallback != null) {
-                    customViewCallback.onCustomViewHidden();
-                    customViewCallback = null;
-                }
-                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
-                setFullscreenBars(false);
+                exitFullscreen();
             }
         });
     }
@@ -78,7 +81,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         if (event.getKeyCode() == KeyEvent.KEYCODE_BACK && event.getAction() == KeyEvent.ACTION_UP && customView != null) {
-            getBridge().getWebView().getWebChromeClient().onHideCustomView();
+            exitFullscreen();
             return true;
         }
         return super.dispatchKeyEvent(event);
