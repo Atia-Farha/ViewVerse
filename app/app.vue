@@ -1,5 +1,5 @@
 <script setup>
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, CapacitorHttp } from '@capacitor/core';
 import { App as CapApp } from '@capacitor/app';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { ScreenOrientation } from '@capacitor/screen-orientation';
@@ -9,14 +9,12 @@ const router = useRouter();
 const { info: toastInfo, warning: toastWarning } = useToast();
 
 async function checkOtaUpdate() {
-    const res = await fetch('https://api.github.com/repos/Atia-Farha/ViewVerse/releases/latest');
-    if (!res.ok) return;
-    const release = await res.json();
-    const tag = release?.tag_name;
+    const res = await CapacitorHttp.get({ url: 'https://github.com/Atia-Farha/ViewVerse/releases/latest' });
+    const tag = res.url?.split('/tag/')[1]?.split(/[?#]/)[0];
     if (!tag) return;
 
     const { version: nativeVersion } = await CapApp.getInfo();
-    if (release.body?.includes('[native]') && nativeVersion !== tag.replace(/^v/, '')) {
+    if (String(res.data || '').includes('[native]') && nativeVersion !== tag.replace(/^v/, '')) {
         const assetName = Capacitor.getPlatform() === 'ios' ? 'ViewVerse-iOS.ipa' : 'ViewVerse-Android.apk';
         toastWarning(`ViewVerse ${tag} requires reinstalling the app.`, {
             duration: 0,
@@ -26,14 +24,14 @@ async function checkOtaUpdate() {
         return;
     }
 
-    const asset = release?.assets?.find((a) => a.name === 'dist.zip');
-    if (!asset?.browser_download_url) return;
-
     const current = await CapacitorUpdater.current();
     const installedVersion = localStorage.getItem('viewverse:ota:version') || current?.bundle?.version;
     if (installedVersion === tag) return;
 
-    const bundle = await CapacitorUpdater.download({ url: asset.browser_download_url, version: tag });
+    const bundle = await CapacitorUpdater.download({
+        url: 'https://github.com/Atia-Farha/ViewVerse/releases/latest/download/dist.zip',
+        version: tag,
+    });
     await CapacitorUpdater.set(bundle);
     localStorage.setItem('viewverse:ota:version', tag);
     toastInfo(`ViewVerse ${tag} downloaded — restart app to apply.`);
