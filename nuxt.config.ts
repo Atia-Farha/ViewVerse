@@ -1,6 +1,6 @@
 import tailwindcss from '@tailwindcss/vite';
 
-const PRERENDER_ROUTES = ['/', '/movies', '/movies/top-rated', '/movies/upcoming', '/movies/now-playing', '/tv', '/tv/top-rated', '/tv/on-the-air', '/tv/airing-today', '/search', '/whitelist'];
+const PRERENDER_ROUTES = ['/', '/movies', '/movies/top-rated', '/movies/upcoming', '/movies/now-playing', '/tv', '/tv/top-rated', '/tv/on-the-air', '/tv/airing-today', '/search', '/whitelist', '/download'];
 
 export default defineNuxtConfig({
     ssr: true,

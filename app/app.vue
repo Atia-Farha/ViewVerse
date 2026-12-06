@@ -18,11 +18,10 @@ async function checkOtaUpdate() {
     const { version: nativeVersion } = await CapApp.getInfo();
     if (release.body?.includes('[native]') && nativeVersion !== tag.replace(/^v/, '')) {
         const assetName = Capacitor.getPlatform() === 'ios' ? 'ViewVerse-iOS.ipa' : 'ViewVerse-Android.apk';
-        const nativeAsset = release?.assets?.find((a) => a.name === assetName);
         toastWarning(`ViewVerse ${tag} requires reinstalling the app.`, {
             duration: 0,
             actionLabel: 'Download',
-            actionUrl: nativeAsset?.browser_download_url || release.html_url,
+            actionUrl: `https://github.com/Atia-Farha/ViewVerse/releases/latest/download/${assetName}`,
         });
         return;
     }

@@ -1,16 +1,23 @@
 <script setup>
+import { Capacitor } from '@capacitor/core';
+
 const route = useRoute();
 const router = useRouter();
 const { count: whitelistCount } = useWhitelist();
+const isNative = Capacitor.isNativePlatform();
 
 const isScrolled = ref(false);
 const isMenuOpen = ref(false);
 
-const primaryLinks = computed(() => [
-    { to: '/', label: 'Home' },
-    { to: '/movies', label: 'Movies' },
-    { to: '/tv', label: 'TV Shows' },
-]);
+const primaryLinks = computed(() => {
+    const links = [
+        { to: '/', label: 'Home' },
+        { to: '/movies', label: 'Movies' },
+        { to: '/tv', label: 'TV Shows' },
+    ];
+    if (!isNative) links.push({ to: '/download', label: 'App' });
+    return links;
+});
 
 function onScroll() {
     isScrolled.value = window.scrollY > 12;

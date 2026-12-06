@@ -42,6 +42,7 @@ const year = new Date().getFullYear();
                         <ul class="app-footer__column-list">
                             <li><NuxtLink to="/whitelist">My List</NuxtLink></li>
                             <li><NuxtLink to="/search">Search</NuxtLink></li>
+                            <li><NuxtLink to="/download">Mobile App</NuxtLink></li>
                         </ul>
                     </section>
 

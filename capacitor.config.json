@@ -2,11 +2,15 @@
     "appId": "com.viewverse.app",
     "appName": "ViewVerse",
     "webDir": ".output/public",
+    "server": {
+        "allowNavigation": ["bingeapi.st", "*.bingeapi.st", "embed.vidrift.net", "embed.vidrift.in", "embedwave.cc"]
+    },
     "android": {
         "backgroundColor": "#07070a"
     },
     "ios": {
-        "backgroundColor": "#07070a"
+        "backgroundColor": "#07070a",
+        "allowsLinkPreview": false
     },
     "plugins": {
         "CapacitorUpdater": {
