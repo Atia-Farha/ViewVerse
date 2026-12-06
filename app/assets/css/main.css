@@ -1,204 +1,204 @@
 @import 'tailwindcss';
 
 @theme {
-	--color-bg: #07070a;
-	--color-bg-elevated: #0f0f14;
-	--color-bg-card: #14141b;
-	--color-line: #1f1f27;
+    --color-bg: #07070a;
+    --color-bg-elevated: #0f0f14;
+    --color-bg-card: #14141b;
+    --color-line: #1f1f27;
 
-	--color-surface-50: #f5f2ea;
-	--color-surface-100: #e8e3d6;
-	--color-surface-200: #d6d1c4;
-	--color-surface-300: #b5afa0;
-	--color-surface-400: #8a8676;
-	--color-surface-500: #807c72;
-	--color-surface-700: #2a2820;
-	--color-surface-800: #1a1a22;
+    --color-surface-50: #f5f2ea;
+    --color-surface-100: #e8e3d6;
+    --color-surface-200: #d6d1c4;
+    --color-surface-300: #b5afa0;
+    --color-surface-400: #8a8676;
+    --color-surface-500: #807c72;
+    --color-surface-700: #2a2820;
+    --color-surface-800: #1a1a22;
 
-	--color-brand: #f0b429;
-	--color-brand-hover: #ffc94d;
-	--color-brand-ink: #1a1408;
+    --color-brand: #f0b429;
+    --color-brand-hover: #ffc94d;
+    --color-brand-ink: #1a1408;
 
-	--color-success: #7fb069;
-	--color-warning: #e8a33d;
-	--color-rating: #f0b429;
-	--color-danger: #c24a3a;
+    --color-success: #7fb069;
+    --color-warning: #e8a33d;
+    --color-rating: #f0b429;
+    --color-danger: #c24a3a;
 
-	--layout-max: 1600px;
+    --layout-max: 1600px;
 
-	--font-sans: 'Satoshi', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-	--font-display: 'Cormorant Garamond', 'Times New Roman', Georgia, serif;
-	--font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    --font-sans: 'Satoshi', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --font-display: 'Cormorant Garamond', 'Times New Roman', Georgia, serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 }
 
 @font-face {
-	font-family: 'Satoshi';
-	font-style: normal;
-	font-weight: 100 900;
-	font-display: swap;
-	src: local('Satoshi');
+    font-family: 'Satoshi';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: local('Satoshi');
 }
 
 @font-face {
-	font-family: 'Cormorant Garamond';
-	font-style: normal;
-	font-weight: 100 900;
-	font-display: swap;
-	src: local('Cormorant Garamond');
+    font-family: 'Cormorant Garamond';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: local('Cormorant Garamond');
 }
 
 html,
 body,
 #__nuxt {
-	background-color: var(--color-bg);
-	color: var(--color-surface-50);
-	min-height: 100%;
-	font-family: var(--font-sans);
-	-webkit-font-smoothing: antialiased;
-	text-rendering: optimizeLegibility;
+    background-color: var(--color-bg);
+    color: var(--color-surface-50);
+    min-height: 100%;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
 }
 
 body {
-	overscroll-behavior-y: contain;
-	caret-color: var(--color-brand);
+    overscroll-behavior-y: contain;
+    caret-color: var(--color-brand);
 }
 
 body::before {
-	content: '';
-	position: fixed;
-	inset: 0;
-	pointer-events: none;
-	z-index: 0;
-	background-image: linear-gradient(180deg, rgba(240, 180, 41, 0.012) 0%, transparent 40%), repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.012) 0px, rgba(255, 255, 255, 0.012) 1px, transparent 1px, transparent 2px);
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background-image: linear-gradient(180deg, rgba(240, 180, 41, 0.012) 0%, transparent 40%), repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.012) 0px, rgba(255, 255, 255, 0.012) 1px, transparent 1px, transparent 2px);
 }
 
 ::selection {
-	background-color: var(--color-brand);
-	color: var(--color-brand-ink);
+    background-color: var(--color-brand);
+    color: var(--color-brand-ink);
 }
 
 ::-moz-selection {
-	background-color: var(--color-brand);
-	color: var(--color-brand-ink);
+    background-color: var(--color-brand);
+    color: var(--color-brand-ink);
 }
 
 .t-display-2 {
-	font-family: var(--font-display);
-	font-size: clamp(1.8rem, 4vw, 2.8rem);
-	font-weight: 500;
-	line-height: 1.1;
-	letter-spacing: -0.005em;
-	color: var(--color-surface-50);
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.005em;
+    color: var(--color-surface-50);
 }
 
 .t-h2 {
-	font-family: var(--font-sans);
-	font-size: 0.78rem;
-	font-weight: 600;
-	text-transform: uppercase;
-	letter-spacing: 0.16em;
-	color: var(--color-surface-50);
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--color-surface-50);
 }
 
 .t-meta {
-	font-family: var(--font-sans);
-	font-size: 0.8rem;
-	color: var(--color-surface-400);
-	letter-spacing: 0.02em;
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    color: var(--color-surface-400);
+    letter-spacing: 0.02em;
 }
 
 .t-eyebrow {
-	font-family: var(--font-mono);
-	font-size: 0.7rem;
-	letter-spacing: 0.14em;
-	text-transform: uppercase;
-	color: var(--color-surface-500);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-surface-500);
 }
 
 .t-back {
-	font-family: var(--font-mono);
-	font-size: 0.72rem;
-	letter-spacing: 0.14em;
-	text-transform: uppercase;
-	color: var(--color-surface-400);
-	text-decoration: none;
-	transition: color 500ms ease;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-surface-400);
+    text-decoration: none;
+    transition: color 500ms ease;
 }
 
 .t-back:hover {
-	color: var(--color-brand);
+    color: var(--color-brand);
 }
 
 .page-shell {
-	max-width: var(--layout-max);
-	margin: 0 auto;
-	padding: 32px 4vw 64px;
+    max-width: var(--layout-max);
+    margin: 0 auto;
+    padding: 32px 4vw 64px;
 }
 
 .watch-shell {
-	max-width: var(--layout-max);
-	margin: 0 auto;
-	padding: 24px 4vw 80px;
+    max-width: var(--layout-max);
+    margin: 0 auto;
+    padding: 24px 4vw 80px;
 }
 
 .scroll-row {
-	scrollbar-width: none;
-	-ms-overflow-style: none;
-	-webkit-overflow-scrolling: touch;
-	scroll-behavior: smooth;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
 }
 
 .scroll-row::-webkit-scrollbar {
-	display: none;
+    display: none;
 }
 
 .skeleton {
-	position: relative;
-	overflow: hidden;
-	background-color: var(--color-surface-800);
-	border-radius: 0;
+    position: relative;
+    overflow: hidden;
+    background-color: var(--color-surface-800);
+    border-radius: 0;
 }
 
 .skeleton::after {
-	content: '';
-	position: absolute;
-	inset: 0;
-	transform: translateX(-100%);
-	background: linear-gradient(90deg, transparent 0%, rgba(240, 180, 41, 0.04) 50%, transparent 100%);
-	animation: shimmer 1.8s infinite;
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent 0%, rgba(240, 180, 41, 0.04) 50%, transparent 100%);
+    animation: shimmer 1.8s infinite;
 }
 
 @keyframes shimmer {
-	100% {
-		transform: translateX(100%);
-	}
+    100% {
+        transform: translateX(100%);
+    }
 }
 
 :focus-visible {
-	outline: 2px solid var(--color-brand);
-	outline-offset: 2px;
-	border-radius: 0;
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+    border-radius: 0;
 }
 
 .hero-gradient {
-	background: linear-gradient(to top, var(--color-bg) 4%, rgba(7, 7, 10, 0.85) 22%, rgba(7, 7, 10, 0.4) 55%, rgba(7, 7, 10, 0.1) 85%, transparent 100%);
+    background: linear-gradient(to top, var(--color-bg) 4%, rgba(7, 7, 10, 0.85) 22%, rgba(7, 7, 10, 0.4) 55%, rgba(7, 7, 10, 0.1) 85%, transparent 100%);
 }
 
 @media (prefers-reduced-motion: reduce) {
-	*,
-	*::before,
-	*::after {
-		animation-duration: 0.001ms !important;
-		animation-iteration-count: 1 !important;
-		transition-duration: 0.001ms !important;
-		scroll-behavior: auto !important;
-	}
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+    }
 
-	.skeleton::after {
-		display: none;
-	}
+    .skeleton::after {
+        display: none;
+    }
 
-	body::before {
-		display: none;
-	}
+    body::before {
+        display: none;
+    }
 }

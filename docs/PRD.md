@@ -410,11 +410,11 @@ Example:
 
 ```json
 {
-	"id": 27205,
-	"media_type": "movie",
-	"title": "Inception",
-	"poster_path": "/example.jpg",
-	"added_at": 1791290000000
+    "id": 27205,
+    "media_type": "movie",
+    "title": "Inception",
+    "poster_path": "/example.jpg",
+    "added_at": 1791290000000
 }
 ```
 

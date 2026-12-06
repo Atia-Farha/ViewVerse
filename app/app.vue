@@ -1,15 +1,15 @@
 <script setup>
 onMounted(() => {
-	const { hydrate } = useWhitelist();
-	hydrate();
+    const { hydrate } = useWhitelist();
+    hydrate();
 });
 </script>
 
 <template>
-	<div>
-		<NuxtRouteAnnouncer />
-		<NuxtLayout>
-			<NuxtPage />
-		</NuxtLayout>
-	</div>
+    <div>
+        <NuxtRouteAnnouncer />
+        <NuxtLayout>
+            <NuxtPage />
+        </NuxtLayout>
+    </div>
 </template>

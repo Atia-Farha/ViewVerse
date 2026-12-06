@@ -52,14 +52,14 @@ The watchlist is entirely local - nothing is sent to any server.
 
 ## Tech Overview
 
-| Thing      | What it is                                                                                                                                                              |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Framework  | [Nuxt 4](https://nuxt.com) (Vue 3)                                                                                                                                      |
-| Styling    | [Tailwind CSS v4](https://tailwindcss.com) + scoped component CSS                                                                                                       |
-| Movie data | [TMDB API](https://www.themoviedb.org/documentation/api)                                                                                                                |
+| Thing      | What it is                                                                                                                                                       |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Framework  | [Nuxt 4](https://nuxt.com) (Vue 3)                                                                                                                               |
+| Styling    | [Tailwind CSS v4](https://tailwindcss.com) + scoped component CSS                                                                                                |
+| Movie data | [TMDB API](https://www.themoviedb.org/documentation/api)                                                                                                         |
 | Streaming  | [BingeAPI](https://bingeapi.com/), [VidRift](https://vidrift.net/), [EmbedWave](https://embedwave.cc/) (embedded players with auto-failover and source selector) |
-| Fonts      | Satoshi · Cormorant Garamond · JetBrains Mono                                                                                                                           |
-| Deployment | Static - hosted on Cloudflare Pages                                                                                                                                     |
+| Fonts      | Satoshi · Cormorant Garamond · JetBrains Mono                                                                                                                    |
+| Deployment | Static - hosted on Cloudflare Pages                                                                                                                              |
 
 ## Credits & Disclaimers
 
