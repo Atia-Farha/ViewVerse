@@ -43,6 +43,7 @@
 # Note: Pages always sets `X-Content-Type-Options: nosniff` for you; it is
 # repeated here for parity with the previous config and to be explicit.
 /*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Content-Type-Options: nosniff
   X-Frame-Options: SAMEORIGIN
   Referrer-Policy: strict-origin-when-cross-origin

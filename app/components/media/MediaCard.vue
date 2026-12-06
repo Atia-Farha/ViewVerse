@@ -16,9 +16,9 @@ const link = computed(() => {
 </script>
 
 <template>
-    <NuxtLink v-if="item" :to="link" class="media-card" :aria-label="`Open ${item.title || 'item'}`">
+    <NuxtLink v-if="item" :to="link" class="media-card" :aria-label="item.title ? undefined : 'Open item'">
         <div class="media-card__poster">
-            <TmdbImage :src="posterSrc" :alt="item.title || ''" ratio="2/3" rounded="sm" />
+            <TmdbImage :src="posterSrc" alt="" ratio="2/3" rounded="sm" />
             <span class="media-card__rule" aria-hidden="true" />
         </div>
         <div class="media-card__caption">

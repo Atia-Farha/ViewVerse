@@ -15,8 +15,22 @@ function formatSize(bytes) {
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+function safeReleaseAssetUrl(raw, fallback) {
+    if (typeof raw !== 'string' || !raw) return fallback;
+    try {
+        const url = new URL(raw);
+        if (url.protocol !== 'https:') return fallback;
+        if (url.hostname === 'github.com' || url.hostname.endsWith('.githubusercontent.com')) {
+            return url.href;
+        }
+    } catch {}
+    return fallback;
+}
+
 const androidAsset = computed(() => release.value?.assets?.find((a) => a.name === 'ViewVerse-Android.apk') || null);
 const iosAsset = computed(() => release.value?.assets?.find((a) => a.name === 'ViewVerse-iOS.ipa') || null);
+const androidDownloadUrl = computed(() => safeReleaseAssetUrl(androidAsset.value?.browser_download_url, ANDROID_LATEST_URL));
+const iosDownloadUrl = computed(() => safeReleaseAssetUrl(iosAsset.value?.browser_download_url, IOS_LATEST_URL));
 
 onMounted(async () => {
     try {
@@ -39,7 +53,7 @@ onMounted(async () => {
             <p class="download-page__subtitle">
                 <template v-if="release?.tag_name">Latest release: {{ release.tag_name }}</template>
                 <template v-else-if="loading">Checking latest release…</template>
-                <template v-else>Get the latest Android APK or iOS IPA from GitHub Releases.</template>
+                <template v-else>Get the latest app for both Android and iOS.</template>
             </p>
         </header>
 
@@ -51,7 +65,7 @@ onMounted(async () => {
                     <span v-if="androidAsset" class="download-card__meta">{{ formatSize(androidAsset.size) }}</span>
                 </div>
                 <p class="download-card__desc">Direct `.apk` installer. Tap "More details → Install anyway" if Play Protect prompts on first sideload.</p>
-                <a :href="androidAsset?.browser_download_url || ANDROID_LATEST_URL" class="download-card__btn" download="ViewVerse-Android.apk" target="_blank" rel="noopener noreferrer">
+                <a :href="androidDownloadUrl" class="download-card__btn" download="ViewVerse-Android.apk" target="_blank" rel="noopener noreferrer">
                     <Download :size="16" aria-hidden="true" />
                     <span>Download APK</span>
                 </a>
@@ -64,14 +78,14 @@ onMounted(async () => {
                     <span v-if="iosAsset" class="download-card__meta">{{ formatSize(iosAsset.size) }}</span>
                 </div>
                 <p class="download-card__desc">Installable `.ipa` package. Sideload onto iPhone/iPad using Sideloadly or AltStore.</p>
-                <a :href="iosAsset?.browser_download_url || IOS_LATEST_URL" class="download-card__btn" download="ViewVerse-iOS.ipa" target="_blank" rel="noopener noreferrer">
+                <a :href="iosDownloadUrl" class="download-card__btn" download="ViewVerse-iOS.ipa" target="_blank" rel="noopener noreferrer">
                     <Download :size="16" aria-hidden="true" />
                     <span>Download IPA</span>
                 </a>
             </article>
         </div>
 
-        <p v-if="error" class="download-page__fallback">Unable to load release details automatically. <a :href="RELEASES_URL" target="_blank" rel="noopener noreferrer">Open GitHub Releases</a></p>
+        <p v-if="error" class="download-page__fallback">Download an earlier version from <a :href="RELEASES_URL" target="_blank" rel="noopener noreferrer">GitHub Releases</a>.</p>
     </section>
 </template>
 

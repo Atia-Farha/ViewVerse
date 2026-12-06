@@ -1,17 +1,14 @@
 <script setup>
 import { Capacitor, CapacitorHttp } from '@capacitor/core';
-import { App as CapApp } from '@capacitor/app';
-import { StatusBar, Style } from '@capacitor/status-bar';
-import { ScreenOrientation } from '@capacitor/screen-orientation';
-import { CapacitorUpdater } from '@capgo/capacitor-updater';
 
 const router = useRouter();
 const { info: toastInfo, warning: toastWarning } = useToast();
 
-async function checkOtaUpdate() {
+async function checkOtaUpdate(CapApp, CapacitorUpdater) {
     const res = await CapacitorHttp.get({ url: 'https://github.com/Atia-Farha/ViewVerse/releases/latest' });
-    const tag = res.url?.split('/tag/')[1]?.split(/[?#]/)[0];
-    if (!tag) return;
+    if (typeof res.url !== 'string' || !res.url.startsWith('https://github.com/Atia-Farha/ViewVerse/releases/tag/')) return;
+    const tag = res.url.split('/tag/')[1]?.split(/[?#]/)[0];
+    if (!tag || !/^v?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(tag)) return;
 
     const { version: nativeVersion } = await CapApp.getInfo();
     if (String(res.data || '').includes('[native]') && nativeVersion !== tag.replace(/^v/, '')) {
@@ -37,14 +34,16 @@ async function checkOtaUpdate() {
     toastInfo(`ViewVerse ${tag} downloaded — restart app to apply.`);
 }
 
-onMounted(() => {
+onMounted(async () => {
     const { hydrate } = useWhitelist();
     hydrate();
 
     if (!Capacitor.isNativePlatform()) return;
 
+    const [{ App: CapApp }, { StatusBar, Style }, { ScreenOrientation }, { CapacitorUpdater }] = await Promise.all([import('@capacitor/app'), import('@capacitor/status-bar'), import('@capacitor/screen-orientation'), import('@capgo/capacitor-updater')]);
+
     CapacitorUpdater.notifyAppReady().catch(() => {});
-    checkOtaUpdate().catch(() => {});
+    checkOtaUpdate(CapApp, CapacitorUpdater).catch(() => {});
 
     StatusBar.setOverlaysWebView({ overlay: false }).catch(() => {});
     StatusBar.setBackgroundColor({ color: '#07070a' }).catch(() => {});

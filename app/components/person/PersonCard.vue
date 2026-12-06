@@ -10,9 +10,9 @@ const link = computed(() => (props.item ? `/person/${props.item.id}` : '#'));
 </script>
 
 <template>
-    <NuxtLink v-if="item" :to="link" class="person-card" :aria-label="`Open ${item.title || 'person'}`">
+    <NuxtLink v-if="item" :to="link" class="person-card" :aria-label="item.title ? undefined : 'Open person'">
         <div class="person-card__portrait">
-            <TmdbImage :src="portraitSrc" :alt="item.title || ''" ratio="1/1" rounded="full" />
+            <TmdbImage :src="portraitSrc" alt="" ratio="1/1" rounded="full" />
             <span class="person-card__rule" aria-hidden="true" />
         </div>
         <div class="person-card__caption">

@@ -27,13 +27,40 @@ const { data: genres } = await useAsyncData('genres-list', fetchGenres, {
 });
 
 const loading = ref(false);
+const sectionRef = ref(null);
+let observer = null;
 
-onMounted(async () => {
-    if (genres.value.length === 0) {
-        loading.value = true;
-        genres.value = await fetchGenres();
-        loading.value = false;
+async function loadGenresIfNeeded() {
+    if (genres.value.length > 0 || loading.value) return;
+    loading.value = true;
+    genres.value = await fetchGenres();
+    loading.value = false;
+}
+
+onMounted(() => {
+    if (genres.value.length > 0) return;
+
+    if (typeof IntersectionObserver === 'undefined' || !sectionRef.value) {
+        loadGenresIfNeeded();
+        return;
     }
+
+    observer = new IntersectionObserver(
+        (entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) {
+                observer?.disconnect();
+                observer = null;
+                loadGenresIfNeeded();
+            }
+        },
+        { rootMargin: '400px' }
+    );
+    observer.observe(sectionRef.value);
+});
+
+onBeforeUnmount(() => {
+    observer?.disconnect();
+    observer = null;
 });
 
 const GENRE_ICONS = {
@@ -72,7 +99,7 @@ function getGenreIcon(id) {
 </script>
 
 <template>
-    <section class="genres-list" aria-label="Genres">
+    <section ref="sectionRef" class="genres-list" aria-label="Genres">
         <header v-if="!hideHeader" class="genres-list__header">
             <h2 class="t-h2 genres-list__title">Browse by Genre</h2>
         </header>

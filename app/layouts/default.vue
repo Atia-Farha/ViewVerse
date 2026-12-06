@@ -25,8 +25,9 @@ onBeforeUnmount(() => {
 
 <template>
     <div class="app-shell">
+        <a href="#main-content" class="skip-link">Skip to main content</a>
         <AppHeader />
-        <main class="app-shell__main">
+        <main id="main-content" class="app-shell__main" tabindex="-1">
             <slot />
         </main>
         <AppFooter v-if="!isNative" />

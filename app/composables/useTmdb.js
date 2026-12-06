@@ -68,15 +68,35 @@ function touch(key, entry) {
     cache.set(key, entry);
 }
 
+function readPersistentCache(key, ttlMs) {
+    if (!ttlMs || typeof localStorage === 'undefined') return null;
+    try {
+        const raw = localStorage.getItem(`viewverse:tmdb:${key}`);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.ts === 'number' && Date.now() - parsed.ts < ttlMs) {
+            return parsed;
+        }
+    } catch {}
+    return null;
+}
+
+function writePersistentCache(key, data) {
+    if (typeof localStorage === 'undefined') return;
+    try {
+        localStorage.setItem(`viewverse:tmdb:${key}`, JSON.stringify({ ts: Date.now(), data }));
+    } catch {}
+}
+
 async function tmdbFetch(path, params, options = {}) {
-    const { skipCache = false, skipDedupe = false } = options;
+    const { skipCache = false, skipDedupe = false, persistTtlMs = 0 } = options;
     const key = cacheKey(path, params);
 
     if (!skipCache) {
-        const entry = cache.get(key);
+        const entry = cache.get(key) || readPersistentCache(key, persistTtlMs);
         if (entry) {
             const age = Date.now() - entry.ts;
-            if (age < CACHE_TTL_MS) {
+            if (age < (persistTtlMs || CACHE_TTL_MS)) {
                 touch(key, entry);
                 return entry.data;
             }
@@ -120,6 +140,7 @@ async function tmdbFetch(path, params, options = {}) {
                 cache.delete(key);
                 cache.set(key, { ts: Date.now(), data });
                 evictIfNeeded();
+                if (persistTtlMs) writePersistentCache(key, data);
             }
             return data;
         } catch (error) {
@@ -154,20 +175,20 @@ export function useTmdb() {
         tvAiringToday: (params = {}) => tmdbFetch('/tv/airing_today', params),
         tvOnTheAir: (params = {}) => tmdbFetch('/tv/on_the_air', params),
         movieDetails: (id, params = {}) => {
-            const merged = { append_to_response: 'credits,videos,images,similar,recommendations,external_ids', ...params };
+            const merged = { append_to_response: 'credits,videos,similar,recommendations', ...params };
             return tmdbFetch(`/movie/${id}`, merged);
         },
         tvDetails: (id, params = {}) => {
             const merged = {
-                append_to_response: 'credits,videos,images,similar,recommendations,external_ids',
+                append_to_response: 'credits,videos,similar,recommendations',
                 ...params,
             };
             return tmdbFetch(`/tv/${id}`, merged);
         },
         tvSeason: (id, season, params = {}) => tmdbFetch(`/tv/${id}/season/${season}`, params),
         searchMulti: (query, params = {}) => tmdbFetch('/search/multi', { query, ...params }),
-        genresMovie: () => tmdbFetch('/genre/movie/list'),
-        genresTv: () => tmdbFetch('/genre/tv/list'),
+        genresMovie: () => tmdbFetch('/genre/movie/list', undefined, { persistTtlMs: 24 * 60 * 60 * 1000 }),
+        genresTv: () => tmdbFetch('/genre/tv/list', undefined, { persistTtlMs: 24 * 60 * 60 * 1000 }),
 
         fetchRaw: (path, params, options) => tmdbFetch(path, params, options),
     };

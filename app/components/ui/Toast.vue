@@ -13,6 +13,17 @@ const ICONS = {
 function getToastIcon(type) {
     return ICONS[type] || Info;
 }
+
+function isSafeActionUrl(raw) {
+    if (typeof raw !== 'string' || !raw) return false;
+    if (raw.startsWith('/') && !raw.startsWith('//')) return true;
+    try {
+        const url = new URL(raw);
+        return url.protocol === 'https:' || url.protocol === 'http:';
+    } catch {
+        return false;
+    }
+}
 </script>
 
 <template>
@@ -22,7 +33,7 @@ function getToastIcon(type) {
                 <div v-for="toast in toasts" :key="toast.id" class="toast" :class="`toast--${toast.type}`" role="status" aria-atomic="true">
                     <component :is="getToastIcon(toast.type)" class="toast__icon" :size="18" :stroke-width="1.75" aria-hidden="true" />
                     <span class="toast__message">{{ toast.message }}</span>
-                    <a v-if="toast.actionUrl" :href="toast.actionUrl" target="_blank" rel="noopener noreferrer" class="toast__action">
+                    <a v-if="isSafeActionUrl(toast.actionUrl)" :href="toast.actionUrl" target="_blank" rel="noopener noreferrer" class="toast__action">
                         {{ toast.actionLabel || 'Open' }}
                     </a>
                     <button type="button" class="toast__close" aria-label="Dismiss" @click="remove(toast.id)">
