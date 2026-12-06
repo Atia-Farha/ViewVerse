@@ -15,7 +15,7 @@ export function useTrailerPlayer() {
         } catch {
             return;
         }
-		
+
         if ((data?.event === 'infoDelivery' && data.info?.playerState === 0) || (data?.event === 'onStateChange' && data.info === 0)) {
             trailerRef.value?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'stopVideo', args: [] }), YT_ORIGIN);
         }

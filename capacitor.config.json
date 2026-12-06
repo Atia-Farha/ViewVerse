@@ -1,0 +1,5 @@
+{
+    "appId": "com.viewverse.app",
+    "appName": "ViewVerse",
+    "webDir": ".output/public"
+}

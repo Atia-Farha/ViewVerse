@@ -20,3 +20,7 @@ logs
 
 .kilo
 .codegraph
+
+# Capacitor native projects (generated in CI)
+android/
+ios/
