@@ -56,13 +56,14 @@ jobs:
                   KEY_ALIAS_VAL: ${{ secrets.ANDROID_KEY_ALIAS }}
                   KEY_PASS_VAL: ${{ secrets.ANDROID_KEY_PASSWORD }}
             - run: cp android/app/build/outputs/apk/release/app-release.apk ViewVerse-Android.apk
-            - run: (cd .output/public && zip -r ../../dist.zip .)
+            - run: (cd .output/public && zip -r ../../dist.zip .) && sha256sum dist.zip | awk '{print $1}' > dist.zip.sha256
             - uses: actions/upload-artifact@v5
               with:
                   name: ViewVerse-Android
                   path: |
                       ViewVerse-Android.apk
                       dist.zip
+                      dist.zip.sha256
 
     ios:
         runs-on: macos-latest
@@ -136,3 +137,4 @@ jobs:
                       ViewVerse-Android.apk
                       ViewVerse-iOS.ipa
                       dist.zip
+                      dist.zip.sha256

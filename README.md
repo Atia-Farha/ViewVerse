@@ -1,15 +1,31 @@
-# ViewVerse
+<div align="center">
+  <h1>ViewVerse</h1>
 
-**A clean, no-account-needed platform for browsing and watching movies and TV shows. No login. No subscription. Just watch.**
+  <p>A clean, no-account-needed platform for browsing and watching movies and TV shows. No login. No subscription. Just watch.</p>
 
-**Live Site: [viewverse.pages.dev](https://viewverse.pages.dev/)**
+  <a href="https://viewverse.pages.dev">
+    <img src="https://img.shields.io/badge/Visit_Website_%E2%9E%A4-f0b429?style=for-the-badge"/>
+  </a>
+  <br>
+  <a href="https://github.com/Atia-Farha/ViewVerse/releases/latest">
+    <img src="https://img.shields.io/github/v/release/Atia-Farha/ViewVerse?style=for-the-badge&label=Release&color=f0b429"/>
+  </a>
+  <a href="https://github.com/Atia-Farha/ViewVerse/releases/latest/download/ViewVerse-Android.apk">
+    <img src="https://img.shields.io/badge/Android-Download-f0b429?style=for-the-badge&logo=android&logoColor=white"/>
+  </a>
+  <a href="https://github.com/Atia-Farha/ViewVerse/releases/latest/download/ViewVerse-iOS.ipa">
+    <img src="https://img.shields.io/badge/iOS-Download-f0b429?style=for-the-badge&logo=apple&logoColor=white"/>
+  </a>
+</div>
+
+<br/>
 
 > Movie data comes from [TMDB](https://www.themoviedb.org/).
 > Streaming is powered by [BingeAPI](https://bingeapi.com/), [VidRift](https://vidrift.net/), and [EmbedWave](https://embedwave.cc/).
 
 ## What It Does
 
-ViewVerse is a web app where you can:
+ViewVerse is a web and mobile app where you can:
 
 - **Browse** trending, popular, top-rated, now playing, and upcoming movies and TV shows
 - **Watch** any movie or TV episode directly in the browser, including full season/episode selection for shows
@@ -39,6 +55,7 @@ ViewVerse is a web app where you can:
 | `/search`                           | Search movies, TV shows, and people in one place                                                  |
 | `/genre/[id]`                       | Browse titles by genre                                                                            |
 | `/whitelist`                        | Your saved list - filter by Movies or TV Shows, remove items, or clear all                        |
+| `/download`                         | Download the Android APK or iOS IPA mobile app                                                    |
 
 ## My List (Watchlist)
 
@@ -50,16 +67,26 @@ The watchlist is entirely local - nothing is sent to any server.
 - Syncs across tabs in the same browser automatically
 - Remembers when each title was added
 
+## Mobile App (Android & iOS)
+
+ViewVerse is also packaged with **Capacitor 9** for Android and iOS—no account or app store required:
+
+- **Download:** Visit `/download` on the site or grab `ViewVerse-Android.apk` / `ViewVerse-iOS.ipa` from [GitHub Releases](https://github.com/Atia-Farha/ViewVerse/releases/latest)
+- **Android:** Install `ViewVerse-Android.apk` directly (tap _More details → Install anyway_ if Play Protect prompts on first sideload)
+- **iOS:** Sideload `ViewVerse-iOS.ipa` using **Sideloadly** or **AltStore** (or Ad-Hoc signed builds when Apple Developer secrets are configured)
+- **Mobile features:** Sensor-landscape fullscreen playback, hardware Back navigation, dark status bar, and automatic OTA web updates via GitHub Releases (`[native]` releases show a one-tap **Download** toast)
+
 ## Tech Overview
 
 | Thing      | What it is                                                                                                                                                       |
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Framework  | [Nuxt 4](https://nuxt.com) (Vue 3)                                                                                                                               |
+| Mobile     | [Capacitor 9](https://capacitorjs.com) (Android & iOS) + `@capgo/capacitor-updater` OTA                                                                          |
 | Styling    | [Tailwind CSS v4](https://tailwindcss.com) + scoped component CSS                                                                                                |
 | Movie data | [TMDB API](https://www.themoviedb.org/documentation/api)                                                                                                         |
 | Streaming  | [BingeAPI](https://bingeapi.com/), [VidRift](https://vidrift.net/), [EmbedWave](https://embedwave.cc/) (embedded players with auto-failover and source selector) |
 | Fonts      | Satoshi · Cormorant Garamond · JetBrains Mono                                                                                                                    |
-| Deployment | Static - hosted on Cloudflare Pages                                                                                                                              |
+| Deployment | Static (Cloudflare Pages) + GitHub Actions automated mobile releases                                                                                             |
 
 ## Credits & Disclaimers
 

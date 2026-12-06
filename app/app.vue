@@ -31,9 +31,14 @@ async function checkOtaUpdate(CapApp, CapacitorUpdater) {
     const installedVersion = localStorage.getItem('viewverse:ota:version') || activeOta;
     if (installedVersion === tag || nativeVersion === tag.replace(/^v/, '')) return;
 
+    const sumRes = await CapacitorHttp.get({ url: 'https://github.com/Atia-Farha/ViewVerse/releases/latest/download/dist.zip.sha256' });
+    const checksum = String(sumRes.data || '').trim();
+    if (!/^[a-f0-9]{64}$/i.test(checksum)) return;
+
     const bundle = await CapacitorUpdater.download({
         url: 'https://github.com/Atia-Farha/ViewVerse/releases/latest/download/dist.zip',
         version: tag,
+        checksum,
     });
     await CapacitorUpdater.next({ id: bundle.id });
     localStorage.setItem('viewverse:ota:version', tag);
@@ -60,13 +65,15 @@ onMounted(async () => {
         else CapApp.exitApp();
     });
 
-    document.addEventListener('fullscreenchange', () => {
-        if (document.fullscreenElement) {
-            ScreenOrientation.lock({ orientation: 'landscape' }).catch(() => {});
-        } else {
-            ScreenOrientation.unlock().catch(() => {});
-        }
-    });
+    if (Capacitor.getPlatform() === 'ios') {
+        document.addEventListener('fullscreenchange', () => {
+            if (document.fullscreenElement) {
+                ScreenOrientation.lock({ orientation: 'landscape' }).catch(() => {});
+            } else {
+                ScreenOrientation.unlock().catch(() => {});
+            }
+        });
+    }
 });
 </script>
 
