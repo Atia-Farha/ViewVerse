@@ -152,7 +152,7 @@ useHead(() => {
     letter-spacing: 0.16em;
     text-transform: uppercase;
     cursor: pointer;
-    transition: color 500ms ease;
+    transition: color 500ms ease-in-out;
 }
 
 .genre-page__tab:hover {

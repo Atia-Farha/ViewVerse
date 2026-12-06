@@ -83,7 +83,7 @@ function profileUrl(person) {
     gap: 8px;
     text-decoration: none;
     color: inherit;
-    transition: color 500ms ease;
+    transition: color 500ms ease-in-out;
 }
 
 a.cast__person:hover .cast__name {

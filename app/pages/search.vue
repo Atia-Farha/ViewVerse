@@ -152,7 +152,7 @@ onMounted(async () => {
     width: 20px;
     height: 20px;
     color: var(--color-surface-400);
-    transition: color 500ms ease;
+    transition: color 500ms ease-in-out;
     pointer-events: none;
 }
 
@@ -167,7 +167,7 @@ onMounted(async () => {
     font-size: clamp(1.2rem, 2.4vw, 1.5rem);
     font-weight: 400;
     letter-spacing: -0.005em;
-    transition: border-color 500ms ease;
+    transition: border-color 500ms ease-in-out;
 }
 
 .search-page__input::-webkit-search-cancel-button,
@@ -204,7 +204,7 @@ onMounted(async () => {
     border: 0;
     color: var(--color-surface-400);
     cursor: pointer;
-    transition: color 500ms ease;
+    transition: color 500ms ease-in-out;
 }
 
 .search-page__clear:hover {
@@ -278,8 +278,8 @@ onMounted(async () => {
     letter-spacing: 0.02em;
     cursor: pointer;
     transition:
-        color 500ms ease,
-        background-color 500ms ease;
+        color 500ms ease-in-out,
+        background-color 500ms ease-in-out;
 }
 
 .search-page__filter:last-child {

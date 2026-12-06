@@ -121,7 +121,7 @@ function canWatchEpisode(episode) {
 
 .episodes__item {
     border-bottom: 1px solid var(--color-line);
-    transition: background-color 500ms ease;
+    transition: background-color 500ms ease-in-out;
 }
 
 .episodes__link {
@@ -133,8 +133,8 @@ function canWatchEpisode(episode) {
     color: inherit;
     text-decoration: none;
     transition:
-        background-color 500ms ease,
-        color 500ms ease;
+        background-color 500ms ease-in-out,
+        color 500ms ease-in-out;
 }
 
 .episodes__link:hover {
@@ -251,8 +251,8 @@ function canWatchEpisode(episode) {
     opacity: 0;
     transform: translateX(8px);
     transition:
-        opacity 500ms ease,
-        transform 500ms ease;
+        opacity 500ms ease-in-out,
+        transform 500ms ease-in-out;
 }
 
 .episodes__link:hover .episodes__play {

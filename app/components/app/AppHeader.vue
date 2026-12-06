@@ -101,8 +101,8 @@ onBeforeUnmount(() => {
     background-color: var(--color-bg);
     border-bottom: 1px solid var(--color-line);
     transition:
-        background-color 500ms ease,
-        border-color 500ms ease;
+        background-color 500ms ease-in-out,
+        border-color 500ms ease-in-out;
 }
 
 .app-header.is-scrolled {
@@ -172,7 +172,7 @@ onBeforeUnmount(() => {
     letter-spacing: 0.16em;
     text-transform: uppercase;
     text-decoration: none;
-    transition: color 500ms ease;
+    transition: color 500ms ease-in-out;
 }
 
 .app-header__link:hover {
@@ -196,7 +196,7 @@ onBeforeUnmount(() => {
     background-color: var(--color-brand);
     transform: scaleX(0);
     transform-origin: left center;
-    transition: transform 500ms ease;
+    transition: transform 500ms ease-in-out;
 }
 
 .app-header__actions {
@@ -220,8 +220,8 @@ onBeforeUnmount(() => {
     text-decoration: none;
     cursor: pointer;
     transition:
-        color 500ms ease,
-        background-color 500ms ease;
+        color 500ms ease-in-out,
+        background-color 500ms ease-in-out;
 }
 
 .app-header__icon-btn:hover {

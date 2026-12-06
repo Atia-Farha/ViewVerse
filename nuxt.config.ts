@@ -15,13 +15,14 @@ export default defineNuxtConfig({
     },
 
     app: {
+        pageTransition: { name: 'page', mode: 'out-in' },
         head: {
             title: 'ViewVerse',
             htmlAttrs: { lang: 'en' },
             meta: [
                 { charset: 'utf-8' },
                 { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
-                { name: 'theme-color', content: '#0b0b0f' },
+                { name: 'theme-color', content: '#07070a' },
                 {
                     name: 'description',
                     content: 'A platform for browsing and watching movies and TV shows.',

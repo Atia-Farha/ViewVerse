@@ -1,4 +1,5 @@
 <script setup>
+import { Capacitor } from '@capacitor/core';
 import { VIDRIFT_ORIGINS } from '~/utils/vidrift.js';
 import { BINGEAPI_ORIGIN } from '~/utils/bingeapi.js';
 import { EMBEDWAVE_ORIGIN } from '~/utils/embedwave.js';
@@ -32,6 +33,8 @@ let bingeapiFailTimer = null;
 
 const mode = ref('auto');
 const activeProvider = ref('bingeapi');
+
+const isNative = Capacitor.isNativePlatform();
 
 function srcForProvider(id) {
     if (id === 'bingeapi') return props.src;
@@ -278,7 +281,7 @@ watch(
         </div>
 
         <div v-else class="video-player__frame">
-            <iframe :key="activeProvider" ref="iframeRef" :src="safeSrc" title="Video player" frameborder="0" :sandbox="activeProvider === 'bingeapi' ? undefined : 'allow-scripts allow-same-origin allow-forms allow-presentation'" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" :referrerpolicy="activeProvider === 'embedwave' ? 'no-referrer' : 'strict-origin-when-cross-origin'" @load="onIframeLoad" @error="onIframeError" />
+            <iframe :key="activeProvider" ref="iframeRef" :src="safeSrc" title="Video player" frameborder="0" allowfullscreen :sandbox="isNative || activeProvider === 'bingeapi' ? undefined : 'allow-scripts allow-same-origin allow-forms allow-presentation'" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" :referrerpolicy="activeProvider === 'embedwave' ? 'no-referrer' : 'strict-origin-when-cross-origin'" @load="onIframeLoad" @error="onIframeError" />
             <div v-if="hasError" class="video-player__error" role="alert">
                 <p>{{ errorMsg || 'Unable to load the player. Try again.' }}</p>
                 <Button variant="primary" size="md" @click="retry">Retry</Button>
@@ -337,8 +340,8 @@ watch(
     width: 100%;
     cursor: pointer;
     transition:
-        border-color 500ms ease,
-        color 500ms ease;
+        border-color 500ms ease-in-out,
+        color 500ms ease-in-out;
 }
 
 .video-player__select:hover,

@@ -196,7 +196,7 @@ const year = new Date().getFullYear();
     font-size: 0.88rem;
     line-height: 1.4;
     text-decoration: none;
-    transition: color 500ms ease;
+    transition: color 500ms ease-in-out;
 }
 
 .app-footer__column-list a:hover,
@@ -304,7 +304,7 @@ const year = new Date().getFullYear();
 .app-footer__heart {
     color: #f472b6;
     display: inline-block;
-    transition: transform 500ms ease;
+    transition: transform 500ms ease-in-out;
 }
 
 .app-footer__dedication:hover .app-footer__heart {

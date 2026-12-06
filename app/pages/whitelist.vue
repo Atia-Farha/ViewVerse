@@ -161,9 +161,9 @@ function goTo(path) {
     text-transform: uppercase;
     cursor: pointer;
     transition:
-        color 500ms ease,
-        border-color 500ms ease,
-        background-color 500ms ease;
+        color 500ms ease-in-out,
+        border-color 500ms ease-in-out,
+        background-color 500ms ease-in-out;
 }
 
 .whitelist-page__filter:hover {
@@ -191,8 +191,8 @@ function goTo(path) {
     text-transform: uppercase;
     cursor: pointer;
     transition:
-        color 500ms ease,
-        border-color 500ms ease;
+        color 500ms ease-in-out,
+        border-color 500ms ease-in-out;
 }
 
 .whitelist-page__clear:hover {
@@ -216,8 +216,8 @@ function goTo(path) {
     border-bottom: 1px solid var(--color-line);
     border-left: 2px solid transparent;
     transition:
-        border-left-color 500ms ease,
-        background-color 500ms ease;
+        border-left-color 500ms ease-in-out,
+        background-color 500ms ease-in-out;
 }
 
 .whitelist-card:hover {
@@ -248,7 +248,7 @@ function goTo(path) {
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
-    transition: color 500ms ease;
+    transition: color 500ms ease-in-out;
 }
 
 .whitelist-card:hover .whitelist-card__title {

@@ -30,7 +30,7 @@ jobs:
             - run: pnpm generate
               env:
                   NUXT_PUBLIC_TMDB_TOKEN: ${{ secrets.NUXT_PUBLIC_TMDB_TOKEN }}
-            - run: npx cap add android && npx cap sync android && npx capacitor-assets generate --android --iconBackgroundColor '#07070a' --splashBackgroundColor '#07070a'
+            - run: npx cap add android && node scripts/patch-android.mjs && npx cap sync android && npx capacitor-assets generate --android --iconBackgroundColor '#07070a' --splashBackgroundColor '#07070a'
             - run: |
                   if [ -n "$KEYSTORE_B64" ]; then
                     echo "$KEYSTORE_B64" | base64 -d > /tmp/release.keystore

@@ -109,7 +109,7 @@ if (props.fetcher) {
     letter-spacing: 0.16em;
     text-transform: uppercase;
     text-decoration: none;
-    transition: color 500ms ease;
+    transition: color 500ms ease-in-out;
 }
 
 .category-list-page__tab:hover {
@@ -129,7 +129,7 @@ if (props.fetcher) {
     background-color: var(--color-brand);
     transform: scaleX(0);
     transform-origin: left center;
-    transition: transform 500ms ease;
+    transition: transform 500ms ease-in-out;
 }
 
 .category-list-page__tab.is-active .category-list-page__tab-rule {

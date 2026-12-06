@@ -1,4 +1,7 @@
 <script setup>
+import { Capacitor } from '@capacitor/core';
+
+const isNative = Capacitor.isNativePlatform();
 const { success: toastSuccess, warning: toastWarning } = useToast();
 
 function onOffline() {
@@ -26,7 +29,7 @@ onBeforeUnmount(() => {
         <main class="app-shell__main">
             <slot />
         </main>
-        <AppFooter />
+        <AppFooter v-if="!isNative" />
         <Toast />
     </div>
 </template>

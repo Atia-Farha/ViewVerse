@@ -56,7 +56,7 @@ const link = computed(() => {
     background-color: var(--color-brand);
     transform: scaleX(0);
     transform-origin: left center;
-    transition: transform 500ms ease;
+    transition: transform 500ms ease-in-out;
     pointer-events: none;
 }
 
@@ -83,7 +83,7 @@ const link = computed(() => {
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
-    transition: color 500ms ease;
+    transition: color 500ms ease-in-out;
 }
 
 .media-card:hover .media-card__title {

@@ -87,8 +87,8 @@ function onChange(event) {
     font-size: 0.85rem;
     cursor: pointer;
     transition:
-        border-color 500ms ease,
-        color 500ms ease;
+        border-color 500ms ease-in-out,
+        color 500ms ease-in-out;
 }
 
 .season-selector__select:hover {

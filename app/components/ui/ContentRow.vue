@@ -142,7 +142,7 @@ onBeforeUnmount(() => {
     letter-spacing: 0.12em;
     text-transform: uppercase;
     text-decoration: none;
-    transition: color 500ms ease;
+    transition: color 500ms ease-in-out;
 }
 
 .content-row__link:hover {
@@ -196,8 +196,8 @@ onBeforeUnmount(() => {
     cursor: pointer;
     opacity: 0;
     transition:
-        opacity 500ms ease,
-        color 500ms ease;
+        opacity 500ms ease-in-out,
+        color 500ms ease-in-out;
     z-index: 2;
 }
 

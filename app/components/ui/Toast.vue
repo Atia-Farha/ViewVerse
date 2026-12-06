@@ -116,7 +116,7 @@ function getToastIcon(type) {
     color: var(--color-surface-500);
     cursor: pointer;
     padding: 0;
-    transition: color 500ms ease;
+    transition: color 500ms ease-in-out;
 }
 
 .toast__close:hover {
@@ -135,8 +135,8 @@ function getToastIcon(type) {
 }
 .toast-leave-active {
     transition:
-        opacity 500ms ease,
-        transform 500ms ease;
+        opacity 500ms ease-in-out,
+        transform 500ms ease-in-out;
 }
 .toast-enter-from {
     opacity: 0;

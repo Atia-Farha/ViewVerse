@@ -56,7 +56,7 @@ function onToggle() {
     width: 18px;
     height: 18px;
     flex-shrink: 0;
-    transition: color 500ms ease;
+    transition: color 500ms ease-in-out;
 }
 
 .whitelist-btn__icon.is-filled {

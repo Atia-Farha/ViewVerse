@@ -160,9 +160,9 @@ function getGenreIcon(id) {
     color: var(--color-surface-200);
     text-decoration: none;
     transition:
-        border-color 500ms ease,
-        background-color 500ms ease,
-        color 500ms ease;
+        border-color 500ms ease-in-out,
+        background-color 500ms ease-in-out,
+        color 500ms ease-in-out;
 }
 
 .genres-list__corner {
@@ -179,8 +179,8 @@ function getGenreIcon(id) {
     transform: translateY(-50%) scale(1);
     transform-origin: center;
     transition:
-        color 500ms ease,
-        transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1);
+        color 500ms ease-in-out,
+        transform 500ms ease-in-out;
 }
 
 .genres-list__glyph {

@@ -18,6 +18,12 @@ importers:
       '@capacitor/core':
         specifier: ^9.1.0
         version: 9.1.0
+      '@capacitor/screen-orientation':
+        specifier: ^9.0.2
+        version: 9.0.2(@capacitor/core@9.1.0)
+      '@capacitor/status-bar':
+        specifier: ^9.0.2
+        version: 9.0.2(@capacitor/core@9.1.0)
       lucide-vue-next:
         specifier: ^1.0.0
         version: 1.0.0(vue@3.5.46(typescript@6.0.3))
@@ -223,6 +229,16 @@ packages:
     resolution: {integrity: sha512-FQOCG0GtZwruzYdzopJcuR9tGXsTArd9Iv6FT5gjt1HOPYLj1Xj2r9XpfWdmxL1uAefVBzADgx4UdEbqsERAZw==}
     peerDependencies:
       '@capacitor/core': ^9.1.0
+
+  '@capacitor/screen-orientation@9.0.2':
+    resolution: {integrity: sha512-eL3I3yL1TUYU58eigFF4xHfZqThW/EKOIA8kDkTBuKY2Np/EPgxCPaGcECwFBDUf2l0nCHlZ2Ma2Hn60WwDcTQ==}
+    peerDependencies:
+      '@capacitor/core': '>=9.0.0'
+
+  '@capacitor/status-bar@9.0.2':
+    resolution: {integrity: sha512-hfk/eZ6B6BolsfbR6mtZmzf/5gNoCKsMb2Bn0gg8fDNLcCLoxETOFv5LcWH9VnptlkNQNrPcdGlYv+vdTc8eng==}
+    peerDependencies:
+      '@capacitor/core': '>=9.0.0'
 
   '@clack/core@1.6.0':
     resolution: {integrity: sha512-4GZynIB2IIe431odxesswvWTCP6orvqd6e2b07b3VFWBQRqUqIHc/EPIZwFoKS692QBp+ooPuXKaJV8g4kXuYA==}
@@ -3667,6 +3683,14 @@ snapshots:
       tslib: 2.9.1
 
   '@capacitor/ios@9.1.0(@capacitor/core@9.1.0)':
+    dependencies:
+      '@capacitor/core': 9.1.0
+
+  '@capacitor/screen-orientation@9.0.2(@capacitor/core@9.1.0)':
+    dependencies:
+      '@capacitor/core': 9.1.0
+
+  '@capacitor/status-bar@9.0.2(@capacitor/core@9.1.0)':
     dependencies:
       '@capacitor/core': 9.1.0
 

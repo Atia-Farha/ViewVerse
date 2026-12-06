@@ -48,7 +48,7 @@ const link = computed(() => (props.item ? `/person/${props.item.id}` : '#'));
     background-color: var(--color-brand);
     transform: scaleX(0);
     transform-origin: left center;
-    transition: transform 500ms ease;
+    transition: transform 500ms ease-in-out;
     pointer-events: none;
 }
 
@@ -75,7 +75,7 @@ const link = computed(() => (props.item ? `/person/${props.item.id}` : '#'));
     -webkit-line-clamp: 1;
     -webkit-box-orient: vertical;
     overflow: hidden;
-    transition: color 500ms ease;
+    transition: color 500ms ease-in-out;
 }
 
 .person-card:hover .person-card__name {

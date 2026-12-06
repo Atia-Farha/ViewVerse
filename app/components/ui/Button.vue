@@ -46,11 +46,11 @@ function onClick(event) {
     border: 1px solid transparent;
     cursor: pointer;
     transition:
-        background-color 500ms ease,
-        color 500ms ease,
-        transform 500ms ease,
-        border-color 500ms ease,
-        opacity 500ms ease;
+        background-color 500ms ease-in-out,
+        color 500ms ease-in-out,
+        transform 500ms ease-in-out,
+        border-color 500ms ease-in-out,
+        opacity 500ms ease-in-out;
     user-select: none;
     white-space: nowrap;
 }

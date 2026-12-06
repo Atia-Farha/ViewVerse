@@ -575,8 +575,8 @@ function goBack() {
     font-size: 0.9rem;
     cursor: pointer;
     transition:
-        border-color 500ms ease,
-        color 500ms ease;
+        border-color 500ms ease-in-out,
+        color 500ms ease-in-out;
 }
 
 .watch-page__select:hover,

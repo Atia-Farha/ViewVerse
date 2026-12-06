@@ -146,7 +146,7 @@ const containerStyle = computed(() => {
     height: 100%;
     object-fit: cover;
     opacity: 0;
-    transition: opacity 500ms ease;
+    transition: opacity 500ms ease-in-out;
 }
 
 .tmdb-img--has-image img {

@@ -47,6 +47,10 @@
     src: local('Cormorant Garamond');
 }
 
+html {
+    scroll-behavior: smooth;
+}
+
 html,
 body,
 #__nuxt {
@@ -129,7 +133,7 @@ body::before {
     text-transform: uppercase;
     color: var(--color-surface-400);
     text-decoration: none;
-    transition: color 500ms ease;
+    transition: color 500ms ease-in-out;
 }
 
 .t-back:hover {
@@ -181,10 +185,28 @@ body::before {
     }
 }
 
+a,
+button,
+input,
+select,
+textarea,
+[tabindex] {
+    transition:
+        color 500ms ease-in-out,
+        background-color 500ms ease-in-out,
+        border-color 500ms ease-in-out,
+        outline-color 500ms ease-in-out,
+        opacity 500ms ease-in-out,
+        transform 500ms ease-in-out;
+}
+
 :focus-visible {
     outline: 2px solid var(--color-brand);
     outline-offset: 2px;
     border-radius: 0;
+    transition:
+        outline-color 500ms ease-in-out,
+        outline-offset 500ms ease-in-out;
 }
 
 .hero-gradient {
@@ -208,4 +230,17 @@ body::before {
     body::before {
         display: none;
     }
+}
+
+.page-enter-active,
+.page-leave-active {
+    transition:
+        opacity 180ms ease,
+        transform 180ms ease;
+}
+
+.page-enter-from,
+.page-leave-to {
+    opacity: 0;
+    transform: translateY(4px);
 }
