@@ -22,6 +22,7 @@ const crew = ref([]);
 const similar = ref([]);
 const recommendations = ref([]);
 const trailer = ref(null);
+const { trailerRef, onTrailerLoad } = useTrailerPlayer();
 const loading = ref(true);
 const error = ref(null);
 
@@ -102,7 +103,7 @@ async function load() {
         const videos = Array.isArray(data.videos?.results) ? data.videos.results : [];
         const officialTrailer = videos.find((v) => v?.site === 'YouTube' && v?.type === 'Trailer' && v?.official) || videos.find((v) => v?.site === 'YouTube' && v?.type === 'Trailer') || videos.find((v) => v?.site === 'YouTube');
         if (officialTrailer?.key) {
-            trailer.value = `https://www.youtube-nocookie.com/embed/${officialTrailer.key}`;
+            trailer.value = `https://www.youtube-nocookie.com/embed/${officialTrailer.key}?enablejsapi=1&rel=0`;
         } else {
             trailer.value = null;
         }
@@ -228,7 +229,7 @@ const showFacts = computed(() => {
 
         <section v-if="trailer" class="tv-details__trailer">
             <div class="tv-details__trailer-frame">
-                <iframe :src="trailer" title="Trailer" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy" />
+                <iframe ref="trailerRef" :src="trailer" title="Trailer" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy" @load="onTrailerLoad" />
             </div>
         </section>
 

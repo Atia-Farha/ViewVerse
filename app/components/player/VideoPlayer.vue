@@ -209,8 +209,20 @@ function handleMessage(event) {
     }
 }
 
+function handleFullscreenChange() {
+    if (!screen.orientation?.lock) return;
+    if (document.fullscreenElement) {
+        screen.orientation.lock('landscape').catch(() => {});
+    } else {
+        try {
+            screen.orientation.unlock();
+        } catch {}
+    }
+}
+
 onMounted(() => {
     window.addEventListener('message', handleMessage);
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
     if (activeSrc.value) {
         startLoadTimer();
     }
@@ -219,6 +231,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
     clearLoadTimer();
     window.removeEventListener('message', handleMessage);
+    document.removeEventListener('fullscreenchange', handleFullscreenChange);
 });
 
 watch(activeSrc, (newSrc) => {
