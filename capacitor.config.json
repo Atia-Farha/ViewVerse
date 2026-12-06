@@ -7,10 +7,5 @@
     },
     "ios": {
         "backgroundColor": "#07070a"
-    },
-    "plugins": {
-        "CapacitorUpdater": {
-            "autoUpdate": false
-        }
     }
 }

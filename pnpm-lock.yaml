@@ -24,9 +24,6 @@ importers:
       '@capacitor/status-bar':
         specifier: ^9.0.2
         version: 9.0.2(@capacitor/core@9.1.0)
-      '@capgo/capacitor-updater':
-        specifier: ^9.0.2
-        version: 9.0.2(@capacitor/core@9.1.0)
       lucide-vue-next:
         specifier: ^1.0.0
         version: 1.0.0(vue@3.5.46(typescript@6.0.3))
@@ -242,11 +239,6 @@ packages:
     resolution: {integrity: sha512-hfk/eZ6B6BolsfbR6mtZmzf/5gNoCKsMb2Bn0gg8fDNLcCLoxETOFv5LcWH9VnptlkNQNrPcdGlYv+vdTc8eng==}
     peerDependencies:
       '@capacitor/core': '>=9.0.0'
-
-  '@capgo/capacitor-updater@9.0.2':
-    resolution: {integrity: sha512-rxqYkfCXPbCSKIo4ELABlnviCCYsVw3xcsFq1cUw3JnQMRnde4GIG15z9FRrv5lsuW0M01mq50Dl3ZqE+R0m1g==}
-    peerDependencies:
-      '@capacitor/core': ^9.0.0
 
   '@clack/core@1.6.0':
     resolution: {integrity: sha512-4GZynIB2IIe431odxesswvWTCP6orvqd6e2b07b3VFWBQRqUqIHc/EPIZwFoKS692QBp+ooPuXKaJV8g4kXuYA==}
@@ -3699,10 +3691,6 @@ snapshots:
       '@capacitor/core': 9.1.0
 
   '@capacitor/status-bar@9.0.2(@capacitor/core@9.1.0)':
-    dependencies:
-      '@capacitor/core': 9.1.0
-
-  '@capgo/capacitor-updater@9.0.2(@capacitor/core@9.1.0)':
     dependencies:
       '@capacitor/core': 9.1.0
 
