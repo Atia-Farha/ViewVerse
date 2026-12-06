@@ -30,9 +30,30 @@ jobs:
             - run: pnpm generate
               env:
                   NUXT_PUBLIC_TMDB_TOKEN: ${{ secrets.NUXT_PUBLIC_TMDB_TOKEN }}
-            - run: npx cap add android && npx cap sync android
-            - run: cd android && ./gradlew assembleDebug
-            - run: cp android/app/build/outputs/apk/debug/app-debug.apk ViewVerse-Android.apk
+            - run: npx cap add android && npx cap sync android && npx capacitor-assets generate --android --iconBackgroundColor '#07070a' --splashBackgroundColor '#07070a'
+            - run: |
+                  if [ -n "$KEYSTORE_B64" ]; then
+                    echo "$KEYSTORE_B64" | base64 -d > /tmp/release.keystore
+                    STORE_PASS="$KEYSTORE_PASS"
+                    KEY_ALIAS="$KEY_ALIAS_VAL"
+                    KEY_PASS="$KEY_PASS_VAL"
+                  else
+                    keytool -genkeypair -keystore /tmp/release.keystore -alias viewverse -keyalg RSA -keysize 2048 -validity 10000 -storepass viewverse -keypass viewverse -dname "CN=ViewVerse,O=ViewVerse,C=US"
+                    STORE_PASS="viewverse"
+                    KEY_ALIAS="viewverse"
+                    KEY_PASS="viewverse"
+                  fi
+                  cd android && ./gradlew assembleRelease \
+                    -Pandroid.injected.signing.store.file=/tmp/release.keystore \
+                    -Pandroid.injected.signing.store.password="$STORE_PASS" \
+                    -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+                    -Pandroid.injected.signing.key.password="$KEY_PASS"
+              env:
+                  KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+                  KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+                  KEY_ALIAS_VAL: ${{ secrets.ANDROID_KEY_ALIAS }}
+                  KEY_PASS_VAL: ${{ secrets.ANDROID_KEY_PASSWORD }}
+            - run: cp android/app/build/outputs/apk/release/app-release.apk ViewVerse-Android.apk
             - uses: actions/upload-artifact@v4
               with:
                   name: ViewVerse-Android
@@ -49,23 +70,43 @@ jobs:
             - run: pnpm generate
               env:
                   NUXT_PUBLIC_TMDB_TOKEN: ${{ secrets.NUXT_PUBLIC_TMDB_TOKEN }}
-            - run: npx cap add ios && npx cap sync ios
+            - run: npx cap add ios && npx cap sync ios && npx capacitor-assets generate --ios --iconBackgroundColor '#07070a' --splashBackgroundColor '#07070a'
             - run: |
-                  xcodebuild \
-                    -project ios/App/App.xcodeproj \
-                    -scheme App \
-                    -configuration Release \
-                    -sdk iphoneos \
-                    -destination 'generic/platform=iOS' \
-                    CODE_SIGNING_ALLOWED=NO \
-                    CODE_SIGNING_REQUIRED=NO \
-                    CODE_SIGN_IDENTITY="" \
-                    archive \
-                    -archivePath build/App.xcarchive
-            - run: |
-                  mkdir -p Payload
-                  cp -r build/App.xcarchive/Products/Applications/App.app Payload/
-                  zip -r ViewVerse-iOS.ipa Payload
+                  if [ -n "$IOS_CERT_B64" ]; then
+                    echo "$IOS_CERT_B64" | base64 -d > /tmp/cert.p12
+                    echo "$IOS_PROFILE_B64" | base64 -d > /tmp/profile.mobileprovision
+                    KEYCHAIN=/tmp/build.keychain-db
+                    security create-keychain -p build "$KEYCHAIN"
+                    security set-keychain-settings -lut 21600 "$KEYCHAIN"
+                    security unlock-keychain -p build "$KEYCHAIN"
+                    security import /tmp/cert.p12 -P "$IOS_CERT_PASS" -A -t cert -f pkcs12 -k "$KEYCHAIN"
+                    security set-key-partition-list -S apple-tool:,apple: -k build "$KEYCHAIN"
+                    security list-keychain -d user -s "$KEYCHAIN"
+                    PROFILE_UUID=$(/usr/libexec/PlistBuddy -c 'Print :UUID' /dev/stdin <<< $(security cms -D -i /tmp/profile.mobileprovision))
+                    mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+                    cp /tmp/profile.mobileprovision "$HOME/Library/MobileDevice/Provisioning Profiles/$PROFILE_UUID.mobileprovision"
+                    xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' DEVELOPMENT_TEAM="$IOS_TEAM_ID" archive -archivePath build/App.xcarchive
+                    cat > /tmp/ExportOptions.plist <<EOF
+                  <?xml version="1.0" encoding="UTF-8"?>
+                  <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+                  <plist version="1.0"><dict>
+                    <key>method</key><string>ad-hoc</string>
+                    <key>teamID</key><string>$IOS_TEAM_ID</string>
+                  </dict></plist>
+                  EOF
+                    xcodebuild -exportArchive -archivePath build/App.xcarchive -exportOptionsPlist /tmp/ExportOptions.plist -exportPath build/export
+                    cp build/export/*.ipa ViewVerse-iOS.ipa
+                  else
+                    xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" archive -archivePath build/App.xcarchive
+                    mkdir -p Payload
+                    cp -r build/App.xcarchive/Products/Applications/App.app Payload/
+                    zip -r ViewVerse-iOS.ipa Payload
+                  fi
+              env:
+                  IOS_CERT_B64: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
+                  IOS_CERT_PASS: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+                  IOS_PROFILE_B64: ${{ secrets.IOS_PROVISION_PROFILE_BASE64 }}
+                  IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
             - uses: actions/upload-artifact@v4
               with:
                   name: ViewVerse-iOS

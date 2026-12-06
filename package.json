@@ -11,6 +11,7 @@
         "format": "prettier --write ."
     },
     "dependencies": {
+        "@capacitor/app": "^9.0.2",
         "@capacitor/core": "^9.1.0",
         "lucide-vue-next": "^1.0.0",
         "nuxt": "^4.7.1",
@@ -19,6 +20,7 @@
     },
     "devDependencies": {
         "@capacitor/android": "^9.1.0",
+        "@capacitor/assets": "^4.0.0",
         "@capacitor/cli": "^9.1.0",
         "@capacitor/ios": "^9.1.0",
         "@tailwindcss/vite": "^4.3.5",

@@ -1,5 +1,11 @@
 {
     "appId": "com.viewverse.app",
     "appName": "ViewVerse",
-    "webDir": ".output/public"
+    "webDir": ".output/public",
+    "android": {
+        "backgroundColor": "#07070a"
+    },
+    "ios": {
+        "backgroundColor": "#07070a"
+    }
 }
