@@ -1,11 +1,11 @@
 import fs from 'node:fs';
 
-// ponytail: inject iOS keep-awake bridge into existing AppDelegate.swift to avoid editing project.pbxproj
-const appDelegatePath = 'ios/App/App/AppDelegate.swift';
-let appDelegate = fs.readFileSync(appDelegatePath, 'utf8');
-if (!appDelegate.includes('iosKeepAwake')) {
-    appDelegate = `import WebKit\n${appDelegate}\n
-class ViewController: CAPBridgeViewController, WKScriptMessageHandler {
+const capacitorView = `import SwiftUI
+import UIKit
+import WebKit
+import Capacitor
+
+class KeepAwakeViewController: CAPBridgeViewController, WKScriptMessageHandler {
     override func viewDidLoad() {
         super.viewDidLoad()
         webView?.configuration.userContentController.add(self, name: "iosKeepAwake")
@@ -18,13 +18,14 @@ class ViewController: CAPBridgeViewController, WKScriptMessageHandler {
         }
     }
 }
-`;
-    fs.writeFileSync(appDelegatePath, appDelegate);
-}
 
-const storyboardPath = 'ios/App/App/Base.lproj/Main.storyboard';
-let storyboard = fs.readFileSync(storyboardPath, 'utf8');
-if (storyboard.includes('customClass="CAPBridgeViewController"')) {
-    storyboard = storyboard.replace('customClass="CAPBridgeViewController"', 'customClass="ViewController" customModule="App"');
-    fs.writeFileSync(storyboardPath, storyboard);
+public struct CapacitorView: UIViewControllerRepresentable {
+    public func makeUIViewController(context: Context) -> CAPBridgeViewController {
+        KeepAwakeViewController()
+    }
+
+    public func updateUIViewController(_ vc: CAPBridgeViewController, context: Context) {}
 }
+`;
+
+fs.writeFileSync('ios/App/App/CapacitorView.swift', capacitorView);
