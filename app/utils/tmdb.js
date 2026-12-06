@@ -44,6 +44,13 @@ export function backdropLarge(path) {
 	return tmdbImage(path, 'w1280');
 }
 
+export function backdropSrcset(path) {
+	const w780 = tmdbImage(path, 'w780');
+	const w1280 = tmdbImage(path, 'w1280');
+	if (!w780 || !w1280) return null;
+	return `${w780} 780w, ${w1280} 1280w`;
+}
+
 export function profileImage(path, size = 'w185') {
 	return tmdbImage(path, size);
 }

@@ -19,7 +19,7 @@ useHead({
 const tmdb = useTmdb();
 const toast = useToast();
 
-const rows = ref({
+const EMPTY_ROWS = {
 	trending: [],
 	popularMovies: [],
 	popularTv: [],
@@ -27,10 +27,86 @@ const rows = ref({
 	nowPlaying: [],
 	upcoming: [],
 	airingToday: [],
-});
+};
 
-const errors = ref({});
-const heroMovie = ref(null);
+const { data: homeData } = await useAsyncData(
+	'home-page-data',
+	async () => {
+		const [trendingRaw, popularM, popularTv, topM, topT, nowPlaying, upcoming, airingToday] = await Promise.all([
+			tmdb.trending('all', 'week').catch(() => null),
+			loadRow(() => tmdb.moviePopular()),
+			loadRow(() => tmdb.tvPopular()),
+			tmdb.movieTopRated().catch(() => null),
+			tmdb.tvTopRated().catch(() => null),
+			loadRow(() => tmdb.movieNowPlaying()),
+			loadRow(() => tmdb.movieUpcoming()),
+			loadRow(() => tmdb.tvAiringToday()),
+		]);
+
+		const trendingResults = Array.isArray(trendingRaw?.results) ? trendingRaw.results : [];
+		const trending = normalizeList(trendingResults);
+
+		const allTop = [...(topM?.results || []), ...(topT?.results || [])];
+		allTop.sort((a, b) => (b.vote_average || 0) - (a.vote_average || 0));
+		const topRated = normalizeList(allTop.slice(0, 20));
+
+		const top = trendingResults.find(Boolean) || null;
+		let hero = null;
+		if (top) {
+			const isTv = top.media_type === 'tv' || top.first_air_date;
+			try {
+				hero = (isTv ? await tmdb.tvDetails(top.id) : await tmdb.movieDetails(top.id)) || null;
+			} catch {
+				const normalized = normalizeMedia(top);
+				if (normalized) {
+					hero = {
+						...top,
+						backdrop_path: normalized.backdrop_path,
+						poster_path: normalized.poster_path,
+						runtime: null,
+						genres: [],
+						vote_average: typeof top.vote_average === 'number' ? top.vote_average : null,
+					};
+				}
+			}
+		}
+
+		const nextRows = {
+			trending,
+			popularMovies: popularM,
+			popularTv: popularTv,
+			topRated,
+			nowPlaying,
+			upcoming,
+			airingToday,
+		};
+
+		const nextErrors = {};
+		for (const [k, list] of Object.entries(nextRows)) {
+			nextErrors[k] = list.length === 0;
+		}
+
+		return { rows: nextRows, hero, errors: nextErrors };
+	},
+	{
+		default: () => ({ rows: { ...EMPTY_ROWS }, hero: null, errors: {} }),
+	},
+);
+
+const rows = ref(homeData.value?.rows || { ...EMPTY_ROWS });
+const errors = ref(homeData.value?.errors || {});
+const heroMovie = ref(homeData.value?.hero || null);
+
+watch(
+	homeData,
+	(val) => {
+		if (!val) return;
+		rows.value = val.rows || { ...EMPTY_ROWS };
+		errors.value = val.errors || {};
+		if (val.hero) heroMovie.value = val.hero;
+	},
+	{ immediate: true },
+);
 
 const heroItem = computed(() => {
 	const m = heroMovie.value;
@@ -51,12 +127,7 @@ const heroItem = computed(() => {
 	};
 });
 
-function setRow(key, list, fallback = []) {
-	rows.value[key] = list.length ? list : fallback;
-	errors.value[key] = list.length === 0 && fallback.length === 0;
-}
-
-async function loadRow(name, fetcher) {
+async function loadRow(fetcher) {
 	try {
 		const data = await fetcher();
 		const results = Array.isArray(data?.results) ? data.results : [];
@@ -66,64 +137,68 @@ async function loadRow(name, fetcher) {
 	}
 }
 
-async function loadHero() {
-	try {
-		const trending = await tmdb.trending('all', 'week');
-		const top = Array.isArray(trending?.results) ? trending.results.find(Boolean) : null;
-		if (!top) return;
-		const isTv = top.media_type === 'tv' || top.first_air_date;
-		try {
-			const details = isTv ? await tmdb.tvDetails(top.id) : await tmdb.movieDetails(top.id);
-			heroMovie.value = details || null;
-		} catch {
-			const normalized = normalizeMedia(top);
-			if (normalized) {
-				heroMovie.value = {
-					...top,
-					backdrop_path: normalized.backdrop_path,
-					poster_path: normalized.poster_path,
-					runtime: null,
-					genres: [],
-					vote_average: typeof top.vote_average === 'number' ? top.vote_average : null,
-				};
-			}
-		}
-	} catch {}
-}
-
-async function loadAll() {
+async function fetchClientFallback() {
 	errors.value = {};
-	const [trending, popularM, popularTv, topRated, nowPlaying, upcoming, airingToday] = await Promise.all([
-		loadRow('trending', () => tmdb.trending('all', 'week')),
-		loadRow('popularMovies', () => tmdb.moviePopular()),
-		loadRow('popularTv', () => tmdb.tvPopular()),
+	const trendingPromise = tmdb.trending('all', 'week').catch(() => null);
 
-		loadRow('topRated', async () => {
-			const [m, t] = await Promise.all([tmdb.movieTopRated(), tmdb.tvTopRated()]);
-			const allItems = [...(m?.results || []), ...(t?.results || [])];
-			allItems.sort((a, b) => (b.vote_average || 0) - (a.vote_average || 0));
+	// Set hero immediately from trending result so LCP image starts downloading without waiting for details
+	trendingPromise.then((trendingRaw) => {
+		const top = Array.isArray(trendingRaw?.results) ? trendingRaw.results.find(Boolean) : null;
+		if (!top) return;
+		const normalized = normalizeMedia(top);
+		if (normalized && !heroMovie.value) {
+			heroMovie.value = {
+				...top,
+				backdrop_path: normalized.backdrop_path,
+				poster_path: normalized.poster_path,
+				runtime: null,
+				genres: [],
+				vote_average: typeof top.vote_average === 'number' ? top.vote_average : null,
+			};
+		}
+		const isTv = top.media_type === 'tv' || top.first_air_date;
+		const detailsPromise = isTv ? tmdb.tvDetails(top.id) : tmdb.movieDetails(top.id);
+		detailsPromise
+			.then((details) => {
+				if (details) heroMovie.value = details;
+			})
+			.catch(() => {});
+	});
 
-			return { results: allItems.slice(0, 20) };
+	const rowTasks = [
+		['trending', loadRow(() => trendingPromise)],
+		['popularMovies', loadRow(() => tmdb.moviePopular())],
+		['popularTv', loadRow(() => tmdb.tvPopular())],
+		[
+			'topRated',
+			loadRow(async () => {
+				const [m, t] = await Promise.all([tmdb.movieTopRated(), tmdb.tvTopRated()]);
+				const allItems = [...(m?.results || []), ...(t?.results || [])];
+				allItems.sort((a, b) => (b.vote_average || 0) - (a.vote_average || 0));
+				return { results: allItems.slice(0, 20) };
+			}),
+		],
+		['nowPlaying', loadRow(() => tmdb.movieNowPlaying())],
+		['upcoming', loadRow(() => tmdb.movieUpcoming())],
+		['airingToday', loadRow(() => tmdb.tvAiringToday())],
+	];
+
+	await Promise.all(
+		rowTasks.map(async ([key, promise]) => {
+			const list = await promise;
+			rows.value[key] = list;
+			errors.value[key] = list.length === 0;
 		}),
-		loadRow('nowPlaying', () => tmdb.movieNowPlaying()),
-		loadRow('upcoming', () => tmdb.movieUpcoming()),
-		loadRow('airingToday', () => tmdb.tvAiringToday()),
-	]);
-
-	setRow('trending', trending);
-	setRow('popularMovies', popularM);
-	setRow('popularTv', popularTv);
-	setRow('topRated', topRated);
-	setRow('nowPlaying', nowPlaying);
-	setRow('upcoming', upcoming);
-	setRow('airingToday', airingToday);
+	);
 }
-
-await Promise.all([loadHero(), loadAll()]);
 
 const hasErrors = computed(() => Object.values(errors.value).some(Boolean));
 
-onMounted(() => {
+onMounted(async () => {
+	const needsClientFetch = !heroMovie.value || Object.values(rows.value).every((list) => list.length === 0);
+	if (needsClientFetch) {
+		await fetchClientFallback();
+	}
 	if (hasErrors.value) {
 		toast.warning('Some sections could not be loaded. The page may be incomplete.');
 	}

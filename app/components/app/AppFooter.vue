@@ -55,13 +55,13 @@ const year = new Date().getFullYear();
 							<li>
 								<span class="app-footer__term">Streaming</span>
 								<div class="app-footer__sources">
-									<a href="https://cinesrc.st/" target="_blank" rel="noopener noreferrer">CineSrc</a>
-									<a href="https://vidfast.pro/" target="_blank" rel="noopener noreferrer">VidFast</a>
-									<a href="https://nxsha.screenscape.me/" target="_blank" rel="noopener noreferrer">ScreenScape</a>
+									<a href="https://bingeapi.com/" target="_blank" rel="noopener noreferrer">BingeAPI</a>
+									<a href="https://vidrift.net/" target="_blank" rel="noopener noreferrer">VidRift</a>
+									<a href="https://embedwave.cc/" target="_blank" rel="noopener noreferrer">EmbedWave</a>
 								</div>
 							</li>
 						</ul>
-						<p class="app-footer__disclaimer">ViewVerse is an independent project created for learning purposes. Not affiliated with TMDB, CineSrc, VidFast, or ScreenScape.</p>
+						<p class="app-footer__disclaimer">ViewVerse is an independent project created for learning purposes. Not affiliated with TMDB, BingeAPI, VidRift, or EmbedWave.</p>
 					</section>
 				</nav>
 			</div>

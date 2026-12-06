@@ -1,5 +1,5 @@
 <script setup>
-import { backdropLarge } from '~/utils/tmdb.js';
+import { backdropLarge, backdropSrcset } from '~/utils/tmdb.js';
 
 const props = defineProps({
 	item: { type: Object, default: null },
@@ -10,7 +10,10 @@ const emit = defineEmits(['play']);
 const backdrop = computed(() => {
 	const url = backdropLarge(props.item?.backdropPath);
 	if (!url) return null;
-	return { url };
+	return {
+		url,
+		srcset: backdropSrcset(props.item?.backdropPath),
+	};
 });
 
 function formatRatingDisplay(value) {
@@ -28,7 +31,7 @@ function onPlay() {
 <template>
 	<section v-if="item" class="hero">
 		<div class="hero__backdrop">
-			<img v-if="backdrop" class="hero__backdrop-img" :src="backdrop.url" alt="" width="1280" height="720" fetchpriority="high" decoding="async" />
+			<img v-if="backdrop" class="hero__backdrop-img" :src="backdrop.url" :srcset="backdrop.srcset || undefined" sizes="100vw" alt="" width="1280" height="720" fetchpriority="high" decoding="async" />
 			<div class="hero__gradient hero__gradient--bottom" />
 			<div class="hero__gradient hero__gradient--side" />
 		</div>

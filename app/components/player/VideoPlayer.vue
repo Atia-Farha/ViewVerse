@@ -1,22 +1,22 @@
 <script setup>
-import { CINESRC_ORIGIN } from '~/utils/cinesrc.js';
-import { VIDFAST_ORIGINS } from '~/utils/vidfast.js';
-import { SCREENSCAPE_ORIGIN } from '~/utils/screenscape.js';
+import { VIDRIFT_ORIGINS } from '~/utils/vidrift.js';
+import { BINGEAPI_ORIGIN } from '~/utils/bingeapi.js';
+import { EMBEDWAVE_ORIGIN } from '~/utils/embedwave.js';
 
 const PROVIDERS = [
-	{ id: 'cinesrc', label: 'CineSrc' },
-	{ id: 'vidfast', label: 'VidFast' },
-	{ id: 'screenscape', label: 'ScreenScape' },
+	{ id: 'bingeapi', label: 'BingeAPI' },
+	{ id: 'vidrift', label: 'VidRift' },
+	{ id: 'embedwave', label: 'EmbedWave' },
 ];
 
-const AUTO_CHAIN = ['cinesrc', 'vidfast', 'screenscape'];
+const AUTO_CHAIN = ['bingeapi', 'vidrift', 'embedwave'];
 
-const ALLOWED_ORIGINS = [CINESRC_ORIGIN, ...VIDFAST_ORIGINS, SCREENSCAPE_ORIGIN];
+const ALLOWED_ORIGINS = [...VIDRIFT_ORIGINS, BINGEAPI_ORIGIN, EMBEDWAVE_ORIGIN];
 
 const props = defineProps({
 	src: { type: String, required: true },
 	fallbackSrc: { type: String, default: '' },
-	screenscapeSrc: { type: String, default: '' },
+	embedwaveSrc: { type: String, default: '' },
 	autoload: { type: Boolean, default: true },
 });
 
@@ -28,15 +28,17 @@ const isPlaying = ref(false);
 
 const toast = useToast();
 const LOAD_TIMEOUT_MS = 30000;
+const BINGEAPI_FAIL_DELAY_MS = 5000;
 let loadTimeoutTimer = null;
+let bingeapiFailTimer = null;
 
 const mode = ref('auto');
-const activeProvider = ref('cinesrc');
+const activeProvider = ref('bingeapi');
 
 function srcForProvider(id) {
-	if (id === 'cinesrc') return props.src;
-	if (id === 'vidfast') return props.fallbackSrc;
-	if (id === 'screenscape') return props.screenscapeSrc;
+	if (id === 'bingeapi') return props.src;
+	if (id === 'vidrift') return props.fallbackSrc;
+	if (id === 'embedwave') return props.embedwaveSrc;
 	return '';
 }
 
@@ -55,7 +57,15 @@ const activeSrc = computed(() => srcForProvider(activeProvider.value));
 const safeSrc = computed(() => (isSafeUrl(activeSrc.value) ? activeSrc.value : ''));
 const isBlockedSrc = computed(() => Boolean(activeSrc.value) && !safeSrc.value);
 
+function clearBingeapiFailTimer() {
+	if (bingeapiFailTimer) {
+		clearTimeout(bingeapiFailTimer);
+		bingeapiFailTimer = null;
+	}
+}
+
 function clearLoadTimer() {
+	clearBingeapiFailTimer();
 	if (loadTimeoutTimer) {
 		clearTimeout(loadTimeoutTimer);
 		loadTimeoutTimer = null;
@@ -91,10 +101,18 @@ function onLoad() {
 function onIframeLoad() {
 	hasError.value = false;
 	errorMsg.value = '';
+	if (mode.value === 'auto' && activeProvider.value === 'bingeapi' && !isPlaying.value && !bingeapiFailTimer) {
+		bingeapiFailTimer = setTimeout(() => {
+			if (activeProvider.value === 'bingeapi' && !isPlaying.value && !hasError.value && visible.value) {
+				handleFailure('bingeapi', 'BingeAPI');
+			}
+		}, BINGEAPI_FAIL_DELAY_MS);
+	}
 }
 
 function selectProvider(id) {
 	if (id === activeProvider.value && mode.value === id) return;
+	clearBingeapiFailTimer();
 	mode.value = id;
 	activeProvider.value = id;
 	hasError.value = false;
@@ -105,7 +123,7 @@ function retry() {
 	hasError.value = false;
 	errorMsg.value = '';
 	if (mode.value === 'auto') {
-		activeProvider.value = 'cinesrc';
+		activeProvider.value = 'bingeapi';
 	}
 	startLoadTimer();
 	if (iframeRef.value) {
@@ -152,30 +170,50 @@ function onIframeError() {
 
 function handleMessage(event) {
 	if (!ALLOWED_ORIGINS.includes(event.origin)) return;
-	if (!event.data) return;
+	if (!iframeRef.value?.contentWindow || event.source !== iframeRef.value.contentWindow) return;
+	if (!event.data || typeof event.data !== 'object') return;
 
-	if (event.data.type === 'cinesrc:play' || event.data.type === 'cinesrc:timeupdate') {
+	if (VIDRIFT_ORIGINS.includes(event.origin) && (event.data.type === 'vidrift:unpaused' || event.data.type === 'vidrift:progress')) {
 		markPlaybackStarted();
 		return;
 	}
 
-	if (event.data.type === 'PLAYER_EVENT' && (event.data.data?.event === 'play' || event.data.data?.event === 'timeupdate')) {
-		markPlaybackStarted();
+	if (event.origin === BINGEAPI_ORIGIN && event.data.source === 'bingeapi_player') {
+		if (event.data.event === 'serverchange' || event.data.event === 'buffering' || event.data.event === 'duration') {
+			clearBingeapiFailTimer();
+			return;
+		}
+		if (event.data.event === 'play' || event.data.event === 'time') {
+			clearBingeapiFailTimer();
+			markPlaybackStarted();
+			return;
+		}
+		if (event.data.event === 'error' && activeProvider.value === 'bingeapi') {
+			const info = String(event.data.info || '').toLowerCase();
+			const isTerminal = info.includes('all servers') || info.includes('no source') || info.includes('could not be found') || info.includes('not found');
+			if (isTerminal) {
+				clearBingeapiFailTimer();
+				handleFailure('bingeapi', 'BingeAPI');
+			} else {
+				clearBingeapiFailTimer();
+				bingeapiFailTimer = setTimeout(() => {
+					if (activeProvider.value === 'bingeapi' && !isPlaying.value && !hasError.value) {
+						handleFailure('bingeapi', 'BingeAPI');
+					}
+				}, BINGEAPI_FAIL_DELAY_MS);
+			}
+			return;
+		}
 		return;
 	}
 
-	if (event.data.type === 'cinesrc:error') {
-		handleFailure('cinesrc', 'CineSrc');
+	if (VIDRIFT_ORIGINS.includes(event.origin) && event.data.type === 'vidrift:wont-play' && activeProvider.value === 'vidrift') {
+		handleFailure('vidrift', 'VidRift');
 		return;
 	}
 
-	if (event.data.type === 'PLAYER_EVENT' && event.data.data?.event === 'error') {
-		handleFailure('vidfast', 'VidFast');
-		return;
-	}
-
-	if (event.origin === SCREENSCAPE_ORIGIN && (event.data.type === 'SCREENSCAPE_ERROR' || event.data.error || event.data.type === 'error')) {
-		handleFailure('screenscape', 'ScreenScape');
+	if (event.origin === EMBEDWAVE_ORIGIN && (event.data.error || event.data.type === 'error') && activeProvider.value === 'embedwave') {
+		handleFailure('embedwave', 'EmbedWave');
 		return;
 	}
 }
@@ -213,7 +251,7 @@ watch(
 		hasError.value = false;
 		errorMsg.value = '';
 		mode.value = 'auto';
-		activeProvider.value = 'cinesrc';
+		activeProvider.value = 'bingeapi';
 		isPlaying.value = false;
 	},
 );
@@ -251,12 +289,12 @@ watch(
 					</svg>
 					<span>Press play to start streaming</span>
 				</button>
-				<p class="video-player__placeholder-note">Streaming via CineSrc · VidFast · ScreenScape</p>
+				<p class="video-player__placeholder-note">Streaming via BingeAPI · VidRift · EmbedWave</p>
 			</div>
 		</div>
 
 		<div v-else class="video-player__frame">
-			<iframe v-if="visible" ref="iframeRef" :src="safeSrc" title="Video player" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen @load="onIframeLoad" @error="onIframeError" />
+			<iframe v-if="visible" :key="activeProvider" ref="iframeRef" :src="safeSrc" title="Video player" frameborder="0" :sandbox="activeProvider === 'bingeapi' ? undefined : 'allow-scripts allow-same-origin allow-forms allow-presentation'" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" :referrerpolicy="activeProvider === 'embedwave' ? 'no-referrer' : 'strict-origin-when-cross-origin'" @load="onIframeLoad" @error="onIframeError" />
 			<div v-if="hasError" class="video-player__error" role="alert">
 				<p>{{ errorMsg || 'Unable to load the player. Try again.' }}</p>
 				<Button variant="primary" size="md" @click="retry">Retry</Button>

@@ -1,7 +1,7 @@
 <script setup>
-import { buildCinesrcTvUrl } from '~/utils/cinesrc.js';
-import { buildVidfastTvUrl } from '~/utils/vidfast.js';
-import { buildScreenscapeTvUrl } from '~/utils/screenscape.js';
+import { buildVidriftTvUrl } from '~/utils/vidrift.js';
+import { buildBingeapiTvUrl } from '~/utils/bingeapi.js';
+import { buildEmbedwaveTvUrl } from '~/utils/embedwave.js';
 import { formatVoteCount, getYear } from '~/utils/format.js';
 import { shareHeadMeta } from '~/utils/share.js';
 import { tmdbShareImage } from '~/utils/tmdb.js';
@@ -113,24 +113,27 @@ const nextEpisodeAcross = computed(() => {
 
 const playerSrc = computed(() => {
 	if (!showId.value) return '';
-	return buildCinesrcTvUrl(showId.value, seasonNumber.value, episodeNumber.value, {
-		autoplay: true,
-		autonext: true,
+	return buildBingeapiTvUrl(showId.value, seasonNumber.value, episodeNumber.value, {
+		autoplay: false,
+		sub_lang: 'eng',
+		sub_os: 1,
+		skip: 1,
 	});
 });
 
 const playerFallbackSrc = computed(() => {
 	if (!showId.value) return '';
-	return buildVidfastTvUrl(showId.value, seasonNumber.value, episodeNumber.value, {
-		autoPlay: true,
-		nextButton: true,
-		autoNext: true,
+	return buildVidriftTvUrl(showId.value, seasonNumber.value, episodeNumber.value, {
+		download: 1,
+		showTitle: 1,
+		autoplay: false,
+		sub: 'en',
 	});
 });
 
-const playerScreenscapeSrc = computed(() => {
+const playerEmbedwaveSrc = computed(() => {
 	if (!showId.value) return '';
-	return buildScreenscapeTvUrl(showId.value, seasonNumber.value, episodeNumber.value);
+	return buildEmbedwaveTvUrl(showId.value, seasonNumber.value, episodeNumber.value, { autoplay: false, nobrand: true, sub: 'en' });
 });
 
 async function loadShow() {
@@ -344,7 +347,7 @@ function goBack() {
 		</div>
 
 		<div v-else class="watch-page__content">
-			<VideoPlayer :src="playerSrc" :fallback-src="playerFallbackSrc" :screenscape-src="playerScreenscapeSrc" />
+			<VideoPlayer :src="playerSrc" :fallback-src="playerFallbackSrc" :embedwave-src="playerEmbedwaveSrc" />
 
 			<section class="watch-page__info">
 				<div class="watch-page__info-grid">

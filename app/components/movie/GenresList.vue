@@ -6,11 +6,8 @@ defineProps({
 });
 
 const tmdb = useTmdb();
-const genres = ref([]);
-const loading = ref(true);
 
-async function load() {
-	loading.value = true;
+async function fetchGenres() {
 	try {
 		const [movies, tv] = await Promise.all([tmdb.genresMovie(), tmdb.genresTv()]);
 		const map = new Map();
@@ -19,13 +16,36 @@ async function load() {
 				if (!map.has(g.id)) map.set(g.id, g);
 			}
 		}
-		genres.value = [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
+		return [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
 	} catch {
-		genres.value = [];
-	} finally {
-		loading.value = false;
+		return [];
 	}
 }
+
+const { data: genresData } = await useAsyncData('genres-list', fetchGenres, {
+	default: () => [],
+});
+
+const genres = ref(genresData.value || []);
+const loading = ref(false);
+
+watch(
+	genresData,
+	(val) => {
+		if (Array.isArray(val) && val.length > 0) {
+			genres.value = val;
+		}
+	},
+	{ immediate: true },
+);
+
+onMounted(async () => {
+	if (genres.value.length === 0) {
+		loading.value = true;
+		genres.value = await fetchGenres();
+		loading.value = false;
+	}
+});
 
 const GENRE_ICONS = {
 	28: Flame, // Action
@@ -60,8 +80,6 @@ const GENRE_ICONS = {
 function getGenreIcon(id) {
 	return GENRE_ICONS[id] || Film;
 }
-
-await load();
 </script>
 
 <template>

@@ -5,7 +5,7 @@
 **Live Site: [viewverse.pages.dev](https://viewverse.pages.dev/)**
 
 > Movie data comes from [TMDB](https://www.themoviedb.org/).
-> Streaming is powered by [CineSrc](https://cinesrc.st/), [VidFast](https://vidfast.pro/), and [ScreenScape](https://nxsha.screenscape.me/).
+> Streaming is powered by [BingeAPI](https://bingeapi.com/), [VidRift](https://vidrift.net/), and [EmbedWave](https://embedwave.cc/).
 
 ## What It Does
 
@@ -57,12 +57,12 @@ The watchlist is entirely local - nothing is sent to any server.
 | Framework  | [Nuxt 4](https://nuxt.com) (Vue 3)                                                                                                                                      |
 | Styling    | [Tailwind CSS v4](https://tailwindcss.com) + scoped component CSS                                                                                                       |
 | Movie data | [TMDB API](https://www.themoviedb.org/documentation/api)                                                                                                                |
-| Streaming  | [CineSrc](https://cinesrc.st/), [VidFast](https://vidfast.pro/), [ScreenScape](https://nxsha.screenscape.me/) (embedded players with auto-failover and source selector) |
+| Streaming  | [BingeAPI](https://bingeapi.com/), [VidRift](https://vidrift.net/), [EmbedWave](https://embedwave.cc/) (embedded players with auto-failover and source selector) |
 | Fonts      | Satoshi · Cormorant Garamond · JetBrains Mono                                                                                                                           |
 | Deployment | Static - hosted on Cloudflare Pages                                                                                                                                     |
 
 ## Credits & Disclaimers
 
 - Movie and TV data provided by [TMDB](https://www.themoviedb.org/). This product uses the TMDB API but is not endorsed or certified by TMDB.
-- Streaming provided by [CineSrc](https://cinesrc.st/), [VidFast](https://vidfast.pro/), and [ScreenScape](https://nxsha.screenscape.me/).
-- ViewVerse is an independent project created for learning purposes and is not affiliated with TMDB, CineSrc, VidFast, ScreenScape, or any studio or content owner.
+- Streaming provided by [BingeAPI](https://bingeapi.com/), [VidRift](https://vidrift.net/), and [EmbedWave](https://embedwave.cc/).
+- ViewVerse is an independent project created for learning purposes and is not affiliated with TMDB, BingeAPI, VidRift, EmbedWave, or any studio or content owner.

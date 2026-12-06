@@ -34,6 +34,10 @@ export default defineNuxtConfig({
 				{ name: 'twitter:image', content: '/og-image.png' },
 			],
 			link: [
+				{ rel: 'preconnect', href: 'https://image.tmdb.org' },
+				{ rel: 'dns-prefetch', href: 'https://image.tmdb.org' },
+				{ rel: 'preconnect', href: 'https://api.themoviedb.org' },
+				{ rel: 'dns-prefetch', href: 'https://api.themoviedb.org' },
 				{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
 				{ rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
 			],
@@ -101,9 +105,5 @@ export default defineNuxtConfig({
 
 	vite: {
 		plugins: [tailwindcss()],
-		server: {
-			host: true,
-			cors: { origin: true },
-		},
 	},
 });

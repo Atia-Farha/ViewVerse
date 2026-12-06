@@ -15,6 +15,7 @@ const scrollerRef = ref(null);
 const canScrollLeft = ref(false);
 const canScrollRight = ref(false);
 let resizeObserver = null;
+let scrollRafId = null;
 
 const shouldRender = computed(() => {
 	if (props.hideWhenEmpty) return Array.isArray(props.items) && props.items.length > 0;
@@ -29,7 +30,11 @@ function updateScrollState() {
 }
 
 function onScroll() {
-	updateScrollState();
+	if (scrollRafId !== null) return;
+	scrollRafId = requestAnimationFrame(() => {
+		scrollRafId = null;
+		updateScrollState();
+	});
 }
 
 function scrollBy(direction) {
@@ -48,6 +53,10 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+	if (scrollRafId !== null) {
+		cancelAnimationFrame(scrollRafId);
+		scrollRafId = null;
+	}
 	if (resizeObserver) {
 		resizeObserver.disconnect();
 		resizeObserver = null;
