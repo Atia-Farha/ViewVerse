@@ -10,8 +10,6 @@ const PROVIDERS = [
     { id: 'embedwave', label: 'EmbedWave' },
 ];
 
-const AUTO_CHAIN = ['bingeapi', 'vidrift', 'embedwave'];
-
 const ALLOWED_ORIGINS = [...VIDRIFT_ORIGINS, BINGEAPI_ORIGIN, EMBEDWAVE_ORIGIN];
 
 const props = defineProps({
@@ -23,15 +21,12 @@ const props = defineProps({
 const hasError = ref(false);
 const errorMsg = ref('');
 const iframeRef = ref(null);
-const isPlaying = ref(false);
+const isLoading = ref(false);
 
 const toast = useToast();
 const LOAD_TIMEOUT_MS = 30000;
-const BINGEAPI_FAIL_DELAY_MS = 5000;
 let loadTimeoutTimer = null;
-let bingeapiFailTimer = null;
 
-const mode = ref('auto');
 const activeProvider = ref('bingeapi');
 
 const isNative = Capacitor.isNativePlatform();
@@ -60,15 +55,7 @@ const isBlockedSrc = computed(() => Boolean(activeSrc.value) && !safeSrc.value);
 
 useWakeLock(computed(() => Boolean(safeSrc.value) && !hasError.value));
 
-function clearBingeapiFailTimer() {
-    if (bingeapiFailTimer) {
-        clearTimeout(bingeapiFailTimer);
-        bingeapiFailTimer = null;
-    }
-}
-
 function clearLoadTimer() {
-    clearBingeapiFailTimer();
     if (loadTimeoutTimer) {
         clearTimeout(loadTimeoutTimer);
         loadTimeoutTimer = null;
@@ -80,36 +67,26 @@ function startLoadTimer() {
     if (typeof window === 'undefined') return;
     if (!activeSrc.value || hasError.value) return;
 
-    isPlaying.value = false;
+    isLoading.value = true;
     loadTimeoutTimer = setTimeout(() => {
-        if (!isPlaying.value && !hasError.value) {
+        if (!hasError.value) {
             const label = PROVIDERS.find((p) => p.id === activeProvider.value)?.label || 'Current source';
             toast.warning(`${label} is taking longer than usual to load. Try switching to another source above.`, { duration: 0 });
         }
+        isLoading.value = false;
     }, LOAD_TIMEOUT_MS);
-}
-
-function markPlaybackStarted() {
-    isPlaying.value = true;
-    clearLoadTimer();
 }
 
 function onIframeLoad() {
     hasError.value = false;
     errorMsg.value = '';
-    if (mode.value === 'auto' && activeProvider.value === 'bingeapi' && !isPlaying.value && !bingeapiFailTimer) {
-        bingeapiFailTimer = setTimeout(() => {
-            if (activeProvider.value === 'bingeapi' && !isPlaying.value && !hasError.value) {
-                handleFailure('bingeapi', 'BingeAPI');
-            }
-        }, BINGEAPI_FAIL_DELAY_MS);
-    }
+    clearLoadTimer();
+    isLoading.value = false;
 }
 
 function selectProvider(id) {
-    if (id === activeProvider.value && mode.value === id) return;
-    clearBingeapiFailTimer();
-    mode.value = id;
+    if (id === activeProvider.value) return;
+    clearLoadTimer();
     activeProvider.value = id;
     hasError.value = false;
     errorMsg.value = '';
@@ -118,9 +95,6 @@ function selectProvider(id) {
 function retry() {
     hasError.value = false;
     errorMsg.value = '';
-    if (mode.value === 'auto') {
-        activeProvider.value = 'bingeapi';
-    }
     startLoadTimer();
     if (iframeRef.value) {
         const original = iframeRef.value.src;
@@ -131,37 +105,16 @@ function retry() {
     }
 }
 
-function tryNextInChain() {
-    const idx = AUTO_CHAIN.indexOf(activeProvider.value);
-    for (let i = idx + 1; i < AUTO_CHAIN.length; i++) {
-        const next = AUTO_CHAIN[i];
-        if (srcForProvider(next)) {
-            activeProvider.value = next;
-            hasError.value = false;
-            errorMsg.value = '';
-            return true;
-        }
-    }
-
+function handleFailure(providerId, defaultLabel, message) {
     clearLoadTimer();
-    hasError.value = true;
-    errorMsg.value = 'All streaming sources failed. Please try again later or choose another source above.';
-    return false;
-}
-
-function handleFailure(providerId, defaultLabel) {
-    clearLoadTimer();
+    isLoading.value = false;
     const label = PROVIDERS.find((p) => p.id === providerId)?.label || defaultLabel;
-    if (mode.value !== 'auto') {
-        hasError.value = true;
-        errorMsg.value = `${label} failed to load this title. Please try another source above.`;
-    } else {
-        tryNextInChain();
-    }
+    hasError.value = true;
+    errorMsg.value = message || `${label} failed to load this title. Please try another source above.`;
 }
 
 function onIframeError() {
-    handleFailure(activeProvider.value, 'Source');
+    handleFailure(activeProvider.value, 'Source', 'Unable to load the player. The source may be unavailable. Please try another source above.');
 }
 
 function handleMessage(event) {
@@ -169,34 +122,15 @@ function handleMessage(event) {
     if (!iframeRef.value?.contentWindow || event.source !== iframeRef.value.contentWindow) return;
     if (!event.data || typeof event.data !== 'object') return;
 
-    if (VIDRIFT_ORIGINS.includes(event.origin) && (event.data.type === 'vidrift:unpaused' || event.data.type === 'vidrift:progress')) {
-        markPlaybackStarted();
-        return;
-    }
-
     if (event.origin === BINGEAPI_ORIGIN && event.data.source === 'bingeapi_player') {
         if (event.data.event === 'serverchange' || event.data.event === 'buffering' || event.data.event === 'duration') {
-            clearBingeapiFailTimer();
-            return;
-        }
-        if (event.data.event === 'play' || event.data.event === 'time') {
-            clearBingeapiFailTimer();
-            markPlaybackStarted();
             return;
         }
         if (event.data.event === 'error' && activeProvider.value === 'bingeapi') {
             const info = String(event.data.info || '').toLowerCase();
             const isTerminal = info.includes('all servers') || info.includes('no source') || info.includes('could not be found') || info.includes('not found');
             if (isTerminal) {
-                clearBingeapiFailTimer();
-                handleFailure('bingeapi', 'BingeAPI');
-            } else {
-                clearBingeapiFailTimer();
-                bingeapiFailTimer = setTimeout(() => {
-                    if (activeProvider.value === 'bingeapi' && !isPlaying.value && !hasError.value) {
-                        handleFailure('bingeapi', 'BingeAPI');
-                    }
-                }, BINGEAPI_FAIL_DELAY_MS);
+                handleFailure('bingeapi', 'BingeAPI', "This content isn't available on BingeAPI. Please try another source above.");
             }
             return;
         }
@@ -204,12 +138,12 @@ function handleMessage(event) {
     }
 
     if (VIDRIFT_ORIGINS.includes(event.origin) && event.data.type === 'vidrift:wont-play' && activeProvider.value === 'vidrift') {
-        handleFailure('vidrift', 'VidRift');
+        handleFailure('vidrift', 'VidRift', "This content isn't available on VidRift. Please try another source above.");
         return;
     }
 
     if (event.origin === EMBEDWAVE_ORIGIN && (event.data.error || event.data.type === 'error') && activeProvider.value === 'embedwave') {
-        handleFailure('embedwave', 'EmbedWave');
+        handleFailure('embedwave', 'EmbedWave', "This content isn't available on EmbedWave. Please try another source above.");
         return;
     }
 }
@@ -252,9 +186,8 @@ watch(
     () => {
         hasError.value = false;
         errorMsg.value = '';
-        mode.value = 'auto';
         activeProvider.value = 'bingeapi';
-        isPlaying.value = false;
+        isLoading.value = false;
     }
 );
 </script>
