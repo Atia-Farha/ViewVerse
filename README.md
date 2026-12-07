@@ -71,10 +71,10 @@ The watchlist is entirely local - nothing is sent to any server.
 
 ViewVerse is also packaged with **Capacitor 9** for Android and iOS—no account or app store required:
 
-- **Download:** Visit `/download` on the site or grab `ViewVerse-Android.apk` / `ViewVerse-iOS.ipa` from [GitHub Releases](https://github.com/Atia-Farha/ViewVerse/releases/latest)
+- **Download:** Visit [download page](https://viewverse.pages.dev/download) on the site or grab `ViewVerse-Android.apk` / `ViewVerse-iOS.ipa` from [GitHub Releases](https://github.com/Atia-Farha/ViewVerse/releases/latest)
 - **Android:** Install `ViewVerse-Android.apk` directly (tap _More details → Install anyway_ if Play Protect prompts on first sideload)
 - **iOS:** Sideload `ViewVerse-iOS.ipa` using **Sideloadly** or **AltStore** (or Ad-Hoc signed builds when Apple Developer secrets are configured)
-- **Mobile features:** Sensor-landscape fullscreen playback, hardware Back navigation, dark status bar, and automatic OTA web updates via GitHub Releases (`[native]` releases show a one-tap **Download** toast)
+- **Mobile features:** Sensor-landscape fullscreen playback, screen wake lock while playing video, and automatic OTA web updates via GitHub Releases (`[native]` releases show a one-tap **Download** toast)
 
 ## Tech Overview
 

@@ -46,7 +46,7 @@ onMounted(async () => {
 </script>
 
 <template>
-    <section class="download-page">
+    <section class="page-shell download-page">
         <header class="download-page__header">
             <p class="download-page__eyebrow">Mobile App</p>
             <h1 class="download-page__title">Download ViewVerse</h1>
@@ -90,12 +90,6 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.download-page {
-    max-width: var(--layout-max);
-    margin: 0 auto;
-    padding: 48px 20px 80px;
-}
-
 .download-page__header {
     margin-bottom: 36px;
 }
