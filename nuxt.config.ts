@@ -23,6 +23,7 @@ export default defineNuxtConfig({
                 { charset: 'utf-8' },
                 { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
                 { name: 'theme-color', content: '#07070a' },
+                { name: 'robots', content: 'noindex, nofollow, noarchive, nosnippet' },
                 {
                     name: 'description',
                     content: 'A platform for browsing and watching movies and TV shows.',
