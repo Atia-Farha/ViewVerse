@@ -6,6 +6,8 @@ useHead({ title: 'Download Mobile App — ViewVerse' });
 const RELEASES_URL = 'https://github.com/Atia-Farha/ViewVerse/releases';
 const ANDROID_LATEST_URL = 'https://github.com/Atia-Farha/ViewVerse/releases/latest/download/ViewVerse-Android.apk';
 const IOS_LATEST_URL = 'https://github.com/Atia-Farha/ViewVerse/releases/latest/download/ViewVerse-iOS.ipa';
+const CACHE_KEY = 'viewverse:latest-release';
+const CACHE_TTL = 1000 * 60 * 60;
 const loading = ref(true);
 const release = ref(null);
 const error = ref(false);
@@ -13,6 +15,24 @@ const error = ref(false);
 function formatSize(bytes) {
     if (!bytes) return '';
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function getCachedRelease() {
+    try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (!raw) return null;
+        const { data, ts } = JSON.parse(raw);
+        if (Date.now() - ts > CACHE_TTL) return null;
+        return data;
+    } catch {
+        return null;
+    }
+}
+
+function setCachedRelease(data) {
+    try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ data, ts: Date.now() }));
+    } catch {}
 }
 
 function safeReleaseAssetUrl(raw, fallback) {
@@ -33,10 +53,18 @@ const androidDownloadUrl = computed(() => safeReleaseAssetUrl(androidAsset.value
 const iosDownloadUrl = computed(() => safeReleaseAssetUrl(iosAsset.value?.browser_download_url, IOS_LATEST_URL));
 
 onMounted(async () => {
+    const cached = getCachedRelease();
+    if (cached) {
+        release.value = cached;
+        loading.value = false;
+        return;
+    }
     try {
         const res = await fetch('https://api.github.com/repos/Atia-Farha/ViewVerse/releases/latest');
         if (!res.ok) throw new Error('Failed');
-        release.value = await res.json();
+        const data = await res.json();
+        release.value = data;
+        setCachedRelease(data);
     } catch {
         error.value = true;
     } finally {
@@ -85,7 +113,7 @@ onMounted(async () => {
             </article>
         </div>
 
-        <p v-if="error" class="download-page__fallback">Download an earlier version from <a :href="RELEASES_URL" target="_blank" rel="noopener noreferrer">GitHub Releases</a>.</p>
+        <p class="download-page__fallback">Download an earlier version from <a :href="RELEASES_URL" target="_blank" rel="noopener noreferrer">GitHub Releases</a>.</p>
     </section>
 </template>
 

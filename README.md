@@ -8,13 +8,13 @@
   </a>
   <br>
   <a href="https://github.com/Atia-Farha/ViewVerse/releases/latest">
-    <img src="https://img.shields.io/github/v/release/Atia-Farha/ViewVerse?style=for-the-badge&label=Release&color=f0b429"/>
+    <img src="https://img.shields.io/github/v/release/Atia-Farha/ViewVerse?style=for-the-badge&label=Release&labelColor=14141b&color=f0b429"/>
   </a>
   <a href="https://github.com/Atia-Farha/ViewVerse/releases/latest/download/ViewVerse-Android.apk">
-    <img src="https://img.shields.io/badge/Android-Download-f0b429?style=for-the-badge&logo=android&logoColor=white"/>
+    <img src="https://img.shields.io/badge/Android-Download-f0b429?style=for-the-badge&logo=android&labelColor=14141b"/>
   </a>
   <a href="https://github.com/Atia-Farha/ViewVerse/releases/latest/download/ViewVerse-iOS.ipa">
-    <img src="https://img.shields.io/badge/iOS-Download-f0b429?style=for-the-badge&logo=apple&logoColor=white"/>
+    <img src="https://img.shields.io/badge/iOS-Download-f0b429?style=for-the-badge&logo=apple&labelColor=14141b"/>
   </a>
 </div>
 
