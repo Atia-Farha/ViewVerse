@@ -1,7 +1,9 @@
 <script setup>
+import { Capacitor } from '@capacitor/core';
 import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from 'lucide-vue-next';
 
 const { toasts, remove } = useToast();
+const isNative = Capacitor.isNativePlatform();
 
 const ICONS = {
     success: CircleCheck,
@@ -28,7 +30,7 @@ function isSafeActionUrl(raw) {
 
 <template>
     <Teleport to="body">
-        <div class="toast-region" aria-live="polite" aria-label="Notifications" role="region">
+        <div class="toast-region" :class="{ 'toast-region--top': isNative }" aria-live="polite" aria-label="Notifications" role="region">
             <TransitionGroup name="toast" tag="div" class="toast-list">
                 <div v-for="toast in toasts" :key="toast.id" class="toast" :class="`toast--${toast.type}`" role="status" aria-atomic="true">
                     <component :is="getToastIcon(toast.type)" class="toast__icon" :size="18" :stroke-width="1.75" aria-hidden="true" />
@@ -52,6 +54,11 @@ function isSafeActionUrl(raw) {
     right: 24px;
     z-index: 9999;
     pointer-events: none;
+}
+
+.toast-region--top {
+    top: calc(56px + 16px);
+    bottom: auto;
 }
 
 .toast-list {

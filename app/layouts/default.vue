@@ -15,17 +15,11 @@ function onOnline() {
 }
 
 onMounted(() => {
-    if (isNative) {
-        document.documentElement.style.setProperty('--bottom-nav-height', '88px');
-    }
     window.addEventListener('offline', onOffline);
     window.addEventListener('online', onOnline);
 });
 
 onBeforeUnmount(() => {
-    if (isNative) {
-        document.documentElement.style.removeProperty('--bottom-nav-height');
-    }
     window.removeEventListener('offline', onOffline);
     window.removeEventListener('online', onOnline);
 });
@@ -58,6 +52,6 @@ onBeforeUnmount(() => {
 }
 
 .app-shell__main.has-bottom-nav {
-    padding-bottom: var(--bottom-nav-height, 88px);
+    padding-bottom: 88px;
 }
 </style>
