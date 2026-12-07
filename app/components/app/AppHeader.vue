@@ -81,7 +81,7 @@ onBeforeUnmount(() => {
                     </span>
                 </NuxtLink>
 
-                <button type="button" class="app-header__icon-btn app-header__icon-btn--menu" aria-label="Open menu" @click="isMenuOpen = !isMenuOpen">
+                <button v-if="!isNative" type="button" class="app-header__icon-btn app-header__icon-btn--menu" aria-label="Open menu" @click="isMenuOpen = !isMenuOpen">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                         <path v-if="!isMenuOpen" fill="none" stroke="currentColor" stroke-width="1.25" d="M3 6h18M3 12h18M3 18h18" />
                         <path v-else fill="none" stroke="currentColor" stroke-width="1.25" d="M5 5l14 14M19 5L5 19" />
@@ -90,7 +90,7 @@ onBeforeUnmount(() => {
             </div>
         </div>
 
-        <nav v-if="isMenuOpen" class="app-header__mobile" aria-label="Mobile">
+        <nav v-if="isMenuOpen && !isNative" class="app-header__mobile" aria-label="Mobile">
             <NuxtLink v-for="link in primaryLinks" :key="link.to" :to="link.to" class="app-header__mobile-link" :active-class="'is-active'" @click="isMenuOpen = false">
                 {{ link.label }}
             </NuxtLink>

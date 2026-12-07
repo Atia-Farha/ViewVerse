@@ -1,4 +1,6 @@
 <div align="center">
+  <img src="./public/favicon.svg" width="100" height="100"/>
+
   <h1>ViewVerse</h1>
 
   <p>A clean, no-account-needed platform for browsing and watching movies and TV shows. No login. No subscription. Just watch.</p>
@@ -8,13 +10,13 @@
   </a>
   <br>
   <a href="https://github.com/Atia-Farha/ViewVerse/releases/latest">
-    <img src="https://img.shields.io/github/v/release/Atia-Farha/ViewVerse?style=for-the-badge&label=Release&labelColor=14141b&color=f0b429"/>
+    <img src="https://img.shields.io/github/v/release/Atia-Farha/ViewVerse?style=for-the-badge&label=Latest%20Release&labelColor=1f1f27&color=f0b429"/>
   </a>
   <a href="https://github.com/Atia-Farha/ViewVerse/releases/latest/download/ViewVerse-Android.apk">
-    <img src="https://img.shields.io/badge/Android-Download-f0b429?style=for-the-badge&logo=android&labelColor=14141b"/>
+    <img src="https://img.shields.io/badge/Android-Download-f0b429?style=for-the-badge&logo=android&labelColor=1f1f27"/>
   </a>
   <a href="https://github.com/Atia-Farha/ViewVerse/releases/latest/download/ViewVerse-iOS.ipa">
-    <img src="https://img.shields.io/badge/iOS-Download-f0b429?style=for-the-badge&logo=apple&labelColor=14141b"/>
+    <img src="https://img.shields.io/badge/iOS-Download-f0b429?style=for-the-badge&logo=apple&labelColor=1f1f27"/>
   </a>
 </div>
 
@@ -74,7 +76,7 @@ ViewVerse is also packaged with **Capacitor 9** for Android and iOS—no account
 - **Download:** Visit [download page](https://viewverse.pages.dev/download) on the site or grab `ViewVerse-Android.apk` / `ViewVerse-iOS.ipa` from [GitHub Releases](https://github.com/Atia-Farha/ViewVerse/releases/latest)
 - **Android:** Install `ViewVerse-Android.apk` directly (tap _More details → Install anyway_ if Play Protect prompts on first sideload)
 - **iOS:** Sideload `ViewVerse-iOS.ipa` using **Sideloadly** or **AltStore** (or Ad-Hoc signed builds when Apple Developer secrets are configured)
-- **Mobile features:** Sensor-landscape fullscreen playback, screen wake lock while playing video, and automatic OTA web updates via GitHub Releases (`[native]` releases show a one-tap **Download** toast)
+- **Mobile features:** Sensor-based landscape fullscreen playback, screen wake lock during video playback, and automatic OTA updates via GitHub Releases (`[native]` releases display a one-tap **Download** notification)
 
 ## Tech Overview
 

@@ -70,7 +70,7 @@ const year = new Date().getFullYear();
             <hr class="app-footer__rule" aria-hidden="true" />
 
             <div class="app-footer__bottom">
-                <p class="app-footer__copyright">© {{ year }} ViewVerse. All rights reserved.</p>
+                <p class="app-footer__copyright">© {{ year }} ViewVerse</p>
                 <p class="app-footer__dedication">A little creation by Cinnamoroll, dedicated to Pompompurin <span class="app-footer__heart">♡</span></p>
             </div>
         </div>

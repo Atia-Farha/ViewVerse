@@ -48,7 +48,7 @@ function isSafeActionUrl(raw) {
 <style scoped>
 .toast-region {
     position: fixed;
-    bottom: 24px;
+    bottom: calc(24px + var(--bottom-nav-height, 0px));
     right: 24px;
     z-index: 9999;
     pointer-events: none;
