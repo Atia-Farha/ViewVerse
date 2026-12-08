@@ -56,7 +56,6 @@ public class MainActivity extends BridgeActivity {
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
 
-        // ponytail: native keep-screen-on bridge so Android WebView doesn't rely on navigator.wakeLock
         webView.addJavascriptInterface(new Object() {
             @JavascriptInterface
             public void setKeepScreenOn(boolean keepOn) {

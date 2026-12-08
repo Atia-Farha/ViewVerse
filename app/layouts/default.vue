@@ -1,9 +1,9 @@
 <script setup>
 import { Capacitor } from '@capacitor/core';
 import AppBottomNav from '~/components/app/AppBottomNav.vue';
-import { onMounted, onBeforeUnmount } from 'vue';
+import { onMounted, onBeforeUnmount, ref } from 'vue';
 
-const isNative = Capacitor.isNativePlatform();
+const isNative = ref(false);
 const { success: toastSuccess, warning: toastWarning } = useToast();
 
 function onOffline() {
@@ -15,6 +15,7 @@ function onOnline() {
 }
 
 onMounted(() => {
+    isNative.value = Capacitor.isNativePlatform();
     window.addEventListener('offline', onOffline);
     window.addEventListener('online', onOnline);
 });
@@ -44,6 +45,12 @@ onBeforeUnmount(() => {
     flex-direction: column;
     min-height: 100dvh;
     background-color: var(--color-bg);
+    --topbar-height: 56px;
+    --bottom-nav-height: 0px;
+}
+
+.app-shell.has-bottom-nav {
+    --bottom-nav-height: 64px;
 }
 
 .app-shell__main {

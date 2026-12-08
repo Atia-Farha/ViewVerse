@@ -3,7 +3,11 @@ import { Capacitor } from '@capacitor/core';
 import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from 'lucide-vue-next';
 
 const { toasts, remove } = useToast();
-const isNative = Capacitor.isNativePlatform();
+const isNative = ref(false);
+
+onMounted(() => {
+    isNative.value = Capacitor.isNativePlatform();
+});
 
 const ICONS = {
     success: CircleCheck,
@@ -57,8 +61,9 @@ function isSafeActionUrl(raw) {
 }
 
 .toast-region--top {
-    top: calc(56px + 16px);
+    top: calc(var(--topbar-height, 56px) + 16px + env(safe-area-inset-top, 0px));
     bottom: auto;
+    right: 24px;
 }
 
 .toast-list {
