@@ -1,7 +1,7 @@
 <script setup>
 import { Download, Smartphone } from 'lucide-vue-next';
 
-useHead({ title: 'Download Mobile App — ViewVerse' });
+useHead({ title: 'Download Mobile App | ViewVerse' });
 
 const RELEASES_URL = 'https://github.com/Atia-Farha/ViewVerse/releases';
 const ANDROID_LATEST_URL = 'https://github.com/Atia-Farha/ViewVerse/releases/latest/download/ViewVerse-Android.apk';

@@ -1,4 +1,6 @@
 <script setup>
+import { Capacitor } from '@capacitor/core';
+
 const props = defineProps({
     title: { type: String, required: true },
     items: { type: Array, default: () => [] },
@@ -16,6 +18,8 @@ const canScrollLeft = ref(false);
 const canScrollRight = ref(false);
 let resizeObserver = null;
 let scrollRafId = null;
+
+const isNative = Capacitor.isNativePlatform();
 
 const shouldRender = computed(() => {
     if (props.hideWhenEmpty) return Array.isArray(props.items) && props.items.length > 0;
@@ -77,7 +81,7 @@ onBeforeUnmount(() => {
         </header>
 
         <div class="content-row__viewport">
-            <button v-if="canScrollLeft" type="button" class="content-row__nav content-row__nav--prev" aria-label="Scroll left" @click="scrollBy(-1)">
+            <button v-if="!isNative && canScrollLeft" type="button" class="content-row__nav content-row__nav--prev" aria-label="Scroll left" @click="scrollBy(-1)">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path fill="none" stroke="currentColor" stroke-width="1.25" d="m14 6-6 6 6 6" />
                 </svg>
@@ -90,7 +94,7 @@ onBeforeUnmount(() => {
                 <slot v-if="$slots.append" name="append" />
             </ul>
 
-            <button v-if="canScrollRight" type="button" class="content-row__nav content-row__nav--next" aria-label="Scroll right" @click="scrollBy(1)">
+            <button v-if="!isNative && canScrollRight" type="button" class="content-row__nav content-row__nav--next" aria-label="Scroll right" @click="scrollBy(1)">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path fill="none" stroke="currentColor" stroke-width="1.25" d="m9 6 6 6-6 6" />
                 </svg>

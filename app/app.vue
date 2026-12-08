@@ -42,7 +42,7 @@ async function checkOtaUpdate(CapApp, CapacitorUpdater) {
     });
     await CapacitorUpdater.next({ id: bundle.id });
     localStorage.setItem('viewverse:ota:version', tag);
-    toastInfo(`ViewVerse ${tag} downloaded — restart app to apply.`);
+    toastInfo(`Updated to ViewVerse ${tag}. Restart app to apply changes.`);
 }
 
 onMounted(async () => {
