@@ -61,7 +61,7 @@ function isSafeActionUrl(raw) {
 }
 
 .toast-region--top {
-    top: calc(var(--topbar-height, 56px) + 12px + env(safe-area-inset-top, 0px));
+    top: calc(var(--topbar-height, 56px) + env(safe-area-inset-top, 0px));
     bottom: auto;
     right: 24px;
 }
