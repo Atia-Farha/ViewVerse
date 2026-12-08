@@ -331,7 +331,6 @@ function goBack() {
     display: flex;
     flex-direction: column;
     gap: 0;
-    padding-bottom: 80px;
 }
 
 .person-page--loading {

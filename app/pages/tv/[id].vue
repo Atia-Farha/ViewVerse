@@ -270,7 +270,6 @@ const showFacts = computed(() => {
     display: flex;
     flex-direction: column;
     gap: 0;
-    padding-bottom: 64px;
 }
 
 .tv-details__layout {

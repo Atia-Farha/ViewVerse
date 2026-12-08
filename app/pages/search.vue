@@ -114,7 +114,7 @@ onMounted(async () => {
 
 <style scoped>
 .search-page {
-    padding: 40px 4vw 64px;
+    padding: 40px 4vw 0;
     max-width: var(--layout-max);
     margin: 0 auto;
 }

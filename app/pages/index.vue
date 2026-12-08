@@ -262,7 +262,6 @@ function onPlayHero(item) {
     display: flex;
     flex-direction: column;
     gap: 24px;
-    padding-bottom: 64px;
 }
 
 .home__hero-skeleton {

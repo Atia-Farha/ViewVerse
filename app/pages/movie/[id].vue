@@ -223,7 +223,6 @@ function play() {
     display: flex;
     flex-direction: column;
     gap: 0;
-    padding-bottom: 64px;
 }
 
 .movie-details__layout {

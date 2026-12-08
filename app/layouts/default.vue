@@ -27,7 +27,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div class="app-shell">
+    <div class="app-shell" :class="{ 'has-bottom-nav': isNative }">
         <a href="#main-content" class="skip-link">Skip to main content</a>
         <AppHeader />
         <main id="main-content" class="app-shell__main" tabindex="-1" :class="{ 'has-bottom-nav': isNative }">
@@ -45,7 +45,6 @@ onBeforeUnmount(() => {
     flex-direction: column;
     min-height: 100dvh;
     background-color: var(--color-bg);
-    --topbar-height: 56px;
     --bottom-nav-height: 0px;
 }
 
@@ -56,9 +55,10 @@ onBeforeUnmount(() => {
 .app-shell__main {
     flex: 1;
     padding-top: 56px;
+    padding-bottom: 64px;
 }
 
 .app-shell__main.has-bottom-nav {
-    padding-bottom: 88px;
+    padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
 }
 </style>
