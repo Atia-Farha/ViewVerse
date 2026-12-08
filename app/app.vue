@@ -9,7 +9,7 @@ async function checkOtaUpdate(CapApp, CapacitorUpdater) {
     const activeOta = current?.bundle?.version;
     if (activeOta && activeOta !== 'builtin' && localStorage.getItem('viewverse:ota:notified') !== activeOta) {
         localStorage.setItem('viewverse:ota:notified', activeOta);
-        toastSuccess(`Updated to ViewVerse ${activeOta}`);
+        toastSuccess(`Updated to ViewVerse ${activeOta}.`);
     }
 
     const res = await CapacitorHttp.get({ url: 'https://github.com/Atia-Farha/ViewVerse/releases/latest' });

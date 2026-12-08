@@ -107,6 +107,7 @@ onBeforeUnmount(() => {
     z-index: 50;
     background-color: var(--color-bg);
     border-bottom: 1px solid var(--color-line);
+    padding-top: env(safe-area-inset-top, 0);
     transition:
         background-color 500ms ease-in-out,
         border-color 500ms ease-in-out;
