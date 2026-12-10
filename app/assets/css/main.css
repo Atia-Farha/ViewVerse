@@ -49,6 +49,7 @@
 
 html {
     scroll-behavior: smooth;
+    --topbar-height: 56px;
 }
 
 html,
@@ -200,7 +201,7 @@ textarea,
 }
 
 :focus {
-    scroll-margin-top: 72px;
+    scroll-margin-top: calc(72px + env(safe-area-inset-top, 0px));
 }
 
 :focus-visible {
@@ -227,7 +228,7 @@ textarea,
 }
 
 .skip-link:focus {
-    top: 12px;
+    top: calc(12px + env(safe-area-inset-top, 0px));
 }
 
 .hero-gradient {

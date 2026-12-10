@@ -106,7 +106,7 @@ onBeforeUnmount(() => {
 
 .app-shell__main {
     flex: 1;
-    padding-top: 56px;
+    padding-top: calc(var(--topbar-height, 56px) + env(safe-area-inset-top, 0px));
     padding-bottom: 64px;
 }
 

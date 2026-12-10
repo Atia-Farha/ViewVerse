@@ -105,6 +105,7 @@ onBeforeUnmount(() => {
     left: 0;
     right: 0;
     z-index: 50;
+    padding-top: env(safe-area-inset-top, 0px);
     background-color: var(--color-bg);
     border-bottom: 1px solid var(--color-line);
     transition:
@@ -126,7 +127,7 @@ onBeforeUnmount(() => {
     max-width: var(--layout-max);
     margin-inline: auto;
     padding: 0 4vw;
-    min-height: 56px;
+    min-height: var(--topbar-height, 56px);
 }
 
 .app-header__brand {
