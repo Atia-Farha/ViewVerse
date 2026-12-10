@@ -3,6 +3,7 @@ import fs from 'node:fs';
 const mainActivity = `package com.viewverse.app;
 
 import android.content.pm.ActivityInfo;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.View;
@@ -13,6 +14,8 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.widget.FrameLayout;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
@@ -48,6 +51,37 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+
+        View decorView = getWindow().getDecorView();
+        decorView.setBackgroundColor(Color.parseColor("#07070a"));
+        WindowInsetsControllerCompat insetsController = WindowCompat.getInsetsController(getWindow(), decorView);
+        insetsController.setAppearanceLightStatusBars(false);
+        insetsController.setAppearanceLightNavigationBars(false);
+
+        ViewCompat.setOnApplyWindowInsetsListener(decorView, (v, insets) -> {
+            Insets imeInsets = insets.getInsets(WindowInsetsCompat.Type.ime());
+            boolean keyboardOverlaysWebView =
+                (getWindow().getAttributes().softInputMode & WindowManager.LayoutParams.SOFT_INPUT_MASK_ADJUST) ==
+                WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING;
+            boolean keyboardVisible = !keyboardOverlaysWebView && insets.isVisible(WindowInsetsCompat.Type.ime());
+
+            v.setPadding(
+                0,
+                0,
+                0,
+                keyboardVisible ? imeInsets.bottom : 0
+            );
+
+            WindowInsetsCompat.Builder builder = new WindowInsetsCompat.Builder(insets);
+            if (keyboardOverlaysWebView) {
+                builder.setInsets(WindowInsetsCompat.Type.ime(), Insets.NONE).setVisible(WindowInsetsCompat.Type.ime(), false);
+            }
+            return builder.build();
+        });
+        ViewCompat.requestApplyInsets(decorView);
+
         if (getBridge() == null || getBridge().getWebView() == null) return;
 
         WebView webView = getBridge().getWebView();
