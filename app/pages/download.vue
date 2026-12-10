@@ -115,7 +115,7 @@ onMounted(async () => {
                     <h2 class="download-card__title">iOS</h2>
                     <span v-if="iosAsset" class="download-card__meta">{{ formatSize(iosAsset.size) }}</span>
                 </div>
-                <p class="download-card__desc">Installable `.ipa` package. Requires sideloading.</p>
+                <p class="download-card__desc">Installable `.ipa` package. Requires sideloading. See sideloading instructions below.</p>
                 <a :href="iosDownloadUrl" class="download-card__btn" download="ViewVerse-iOS.ipa" target="_blank" rel="noopener noreferrer">
                     <Download :size="16" aria-hidden="true" />
                     <span>Download IPA</span>
