@@ -45,7 +45,7 @@ onBeforeUnmount(() => {
 <template>
     <header class="app-header" :class="{ 'is-scrolled': isScrolled }">
         <div class="app-header__inner">
-            <NuxtLink to="/" class="app-header__brand" aria-label="ViewVerse home">
+            <NuxtLink v-if="!isNative" to="/" class="app-header__brand" aria-label="ViewVerse home">
                 <svg viewBox="0 0 32 22" aria-hidden="true" class="app-header__mark">
                     <rect x="0" y="0" width="32" height="22" fill="none" stroke="currentColor" stroke-width="1" />
                     <rect x="3" y="3" width="2" height="2" fill="currentColor" />
@@ -57,6 +57,18 @@ onBeforeUnmount(() => {
                 </svg>
                 <span class="app-header__brand-text">ViewVerse</span>
             </NuxtLink>
+            <div v-else class="app-header__brand" aria-label="ViewVerse">
+                <svg viewBox="0 0 32 22" aria-hidden="true" class="app-header__mark">
+                    <rect x="0" y="0" width="32" height="22" fill="none" stroke="currentColor" stroke-width="1" />
+                    <rect x="3" y="3" width="2" height="2" fill="currentColor" />
+                    <rect x="3" y="17" width="2" height="2" fill="currentColor" />
+                    <rect x="27" y="3" width="2" height="2" fill="currentColor" />
+                    <rect x="27" y="17" width="2" height="2" fill="currentColor" />
+                    <line x1="9" y1="22" x2="14" y2="0" stroke="currentColor" stroke-width="1.25" />
+                    <line x1="18" y1="22" x2="23" y2="0" stroke="currentColor" stroke-width="1.25" />
+                </svg>
+                <span class="app-header__brand-text">ViewVerse</span>
+            </div>
 
             <nav class="app-header__nav" aria-label="Primary">
                 <NuxtLink v-for="link in primaryLinks" :key="link.to" :to="link.to" class="app-header__link" :active-class="'is-active'">

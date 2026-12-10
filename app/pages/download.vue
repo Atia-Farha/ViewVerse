@@ -1,5 +1,5 @@
 <script setup>
-import { Download, Smartphone } from 'lucide-vue-next';
+import { Download, Smartphone, AlertTriangle, ShieldCheck } from 'lucide-vue-next';
 
 useHead({ title: 'Download Mobile App | ViewVerse' });
 
@@ -92,11 +92,21 @@ onMounted(async () => {
                     <h2 class="download-card__title">Android</h2>
                     <span v-if="androidAsset" class="download-card__meta">{{ formatSize(androidAsset.size) }}</span>
                 </div>
-                <p class="download-card__desc">Direct `.apk` installer. Tap "More details → Install anyway" if Play Protect prompts on first sideload.</p>
+                <p class="download-card__desc">Direct `.apk` installer. Tap to download and install.</p>
                 <a :href="androidDownloadUrl" class="download-card__btn" download="ViewVerse-Android.apk" target="_blank" rel="noopener noreferrer">
                     <Download :size="16" aria-hidden="true" />
                     <span>Download APK</span>
                 </a>
+                <details class="android-instructions">
+                    <summary>How to install on Android</summary>
+                    <ul class="android-instructions__steps">
+                        <li>Tap "Download APK" above → when download finishes, tap the file.</li>
+                        <li>If prompted "Install unknown apps" → tap Settings → allow "ViewVerse" or your browser to install apps.</li>
+                        <li>If Play Protect appears → tap "More details" → "Install anyway".</li>
+                        <li>Tap "Install" → "Open" when done.</li>
+                    </ul>
+                    <p class="android-instructions__note"><ShieldCheck :size="14" aria-hidden="true" class="android-instructions__icon" /> No root or developer mode needed. Works on Android 7+.</p>
+                </details>
             </article>
 
             <article class="download-card">
@@ -105,11 +115,22 @@ onMounted(async () => {
                     <h2 class="download-card__title">iOS</h2>
                     <span v-if="iosAsset" class="download-card__meta">{{ formatSize(iosAsset.size) }}</span>
                 </div>
-                <p class="download-card__desc">Installable `.ipa` package. Sideload onto iPhone/iPad using Sideloadly or AltStore.</p>
+                <p class="download-card__desc">Installable `.ipa` package. Requires sideloading.</p>
                 <a :href="iosDownloadUrl" class="download-card__btn" download="ViewVerse-iOS.ipa" target="_blank" rel="noopener noreferrer">
                     <Download :size="16" aria-hidden="true" />
                     <span>Download IPA</span>
                 </a>
+                <details class="ios-instructions">
+                    <summary>How to install on iPhone/iPad (SideStore)</summary>
+                    <ul class="ios-instructions__steps">
+                        <li>Open <a href="https://sidestore.io" target="_blank" rel="noopener noreferrer">sidestore.io</a> in Safari on your iPhone → tap "Install SideStore".</li>
+                        <li>Go to Settings → General → VPN &amp; Device Management → trust the SideStore profile.</li>
+                        <li>Open SideStore app → sign in with your Apple ID (free account works).</li>
+                        <li>Come back here → tap "Download IPA" above → when download finishes, tap the file → "Open in SideStore".</li>
+                        <li>SideStore installs the app → find "ViewVerse" on your Home Screen.</li>
+                    </ul>
+                    <p class="ios-instructions__note"><AlertTriangle :size="14" aria-hidden="true" class="ios-instructions__icon" /> Free Apple ID: app expires in 7 days. Open SideStore once a week to auto-refresh.</p>
+                </details>
             </article>
         </div>
 
@@ -231,5 +252,125 @@ onMounted(async () => {
     color: var(--color-brand);
     text-decoration: underline;
     transition: color 500ms ease-in-out;
+}
+
+.ios-instructions {
+    margin-top: 12px;
+    padding: 14px;
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-line);
+    border-radius: 4px;
+    font-size: 0.82rem;
+    line-height: 1.6;
+    color: var(--color-surface-300);
+}
+
+.ios-instructions summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--color-surface-50);
+    list-style: none;
+}
+.ios-instructions summary::-webkit-details-marker {
+    display: none;
+}
+.ios-instructions summary::before {
+    content: '▸';
+    display: inline-block;
+    margin-right: 8px;
+    transition: transform 200ms ease;
+    font-size: 0.7rem;
+}
+.ios-instructions[open] summary::before {
+    transform: rotate(90deg);
+}
+
+.ios-instructions__steps {
+    margin: 10px 0 0;
+    padding-left: 20px;
+    list-style: disc;
+}
+.ios-instructions__steps li {
+    margin-bottom: 8px;
+}
+.ios-instructions__steps a {
+    color: var(--color-brand);
+    text-decoration: underline;
+}
+
+.ios-instructions__note {
+    margin: 10px 0 0;
+    padding-top: 8px;
+    border-top: 1px solid var(--color-line);
+    font-size: 0.78rem;
+    color: var(--color-warning);
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+.ios-instructions__icon {
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+.android-instructions {
+    margin-top: 12px;
+    padding: 14px;
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-line);
+    border-radius: 4px;
+    font-size: 0.82rem;
+    line-height: 1.6;
+    color: var(--color-surface-300);
+}
+
+.android-instructions summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--color-surface-50);
+    list-style: none;
+}
+.android-instructions summary::-webkit-details-marker {
+    display: none;
+}
+.android-instructions summary::before {
+    content: '▸';
+    display: inline-block;
+    margin-right: 8px;
+    transition: transform 200ms ease;
+    font-size: 0.7rem;
+}
+.android-instructions[open] summary::before {
+    transform: rotate(90deg);
+}
+
+.android-instructions__steps {
+    margin: 10px 0 0;
+    padding-left: 20px;
+    list-style: disc;
+}
+.android-instructions__steps li {
+    margin-bottom: 8px;
+}
+.android-instructions__steps a {
+    color: var(--color-brand);
+    text-decoration: underline;
+}
+
+.android-instructions__note {
+    margin: 10px 0 0;
+    padding-top: 8px;
+    border-top: 1px solid var(--color-line);
+    font-size: 0.78rem;
+    color: var(--color-success);
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+.android-instructions__icon {
+    flex-shrink: 0;
+    margin-top: 1px;
 }
 </style>

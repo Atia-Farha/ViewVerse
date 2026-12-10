@@ -33,28 +33,21 @@ jobs:
             - run: npx cap add android && node scripts/patch-android.mjs && npx cap sync android && npx capacitor-assets generate --android --iconBackgroundColor '#07070a' --splashBackgroundColor '#07070a'
               env:
                   APP_VERSION: ${{ github.event.inputs.tag || github.ref_name }}
-            - run: |
-                  if [ -n "$KEYSTORE_B64" ]; then
-                    echo "$KEYSTORE_B64" | base64 -d > /tmp/release.keystore
-                    STORE_PASS="$KEYSTORE_PASS"
-                    KEY_ALIAS="$KEY_ALIAS_VAL"
-                    KEY_PASS="$KEY_PASS_VAL"
-                  else
-                    keytool -genkeypair -keystore /tmp/release.keystore -alias viewverse -keyalg RSA -keysize 2048 -validity 10000 -storepass viewverse -keypass viewverse -dname "CN=ViewVerse,O=ViewVerse,C=US"
-                    STORE_PASS="viewverse"
-                    KEY_ALIAS="viewverse"
-                    KEY_PASS="viewverse"
-                  fi
+            - name: Restore signing keystore from secret
+              if: secrets.ANDROID_KEYSTORE_BASE64 != ''
+              run: |
+                  echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > /tmp/release.keystore
+            - name: Build release APK
+              run: |
                   cd android && ./gradlew assembleRelease \
                     -Pandroid.injected.signing.store.file=/tmp/release.keystore \
-                    -Pandroid.injected.signing.store.password="$STORE_PASS" \
-                    -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
-                    -Pandroid.injected.signing.key.password="$KEY_PASS"
+                    -Pandroid.injected.signing.store.password="${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" \
+                    -Pandroid.injected.signing.key.alias="${{ secrets.ANDROID_KEY_ALIAS }}" \
+                    -Pandroid.injected.signing.key.password="${{ secrets.ANDROID_KEY_PASSWORD }}"
               env:
-                  KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-                  KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-                  KEY_ALIAS_VAL: ${{ secrets.ANDROID_KEY_ALIAS }}
-                  KEY_PASS_VAL: ${{ secrets.ANDROID_KEY_PASSWORD }}
+                  ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+                  ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+                  ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
             - run: cp android/app/build/outputs/apk/release/app-release.apk ViewVerse-Android.apk
             - run: (cd .output/public && zip -r ../../dist.zip .) && sha256sum dist.zip | awk '{print $1}' > dist.zip.sha256
             - uses: actions/upload-artifact@v6

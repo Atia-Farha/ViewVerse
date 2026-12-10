@@ -78,6 +78,25 @@ ViewVerse is also packaged with **Capacitor 9** for Android and iOS—no account
 - **iOS:** Sideload `ViewVerse-iOS.ipa` using **Sideloadly** or **AltStore** (or Ad-Hoc signed builds when Apple Developer secrets are configured)
 - **Mobile features:** Sensor-based landscape fullscreen playback, screen wake lock during video playback, and automatic OTA updates via GitHub Releases (`[native]` releases display a one-tap **Download** notification)
 
+### Android Installation
+
+1. Tap **Download APK** on the [download page](https://viewverse.pages.dev/download) → when download finishes, tap the file.
+2. If prompted "Install unknown apps" → tap **Settings** → allow your browser (or "ViewVerse") to install apps.
+3. If Play Protect appears → tap **More details** → **Install anyway**.
+4. Tap **Install** → **Open** when done.
+
+> No root or developer mode needed. Works on Android 7+.
+
+### iOS Installation (SideStore)
+
+1. Open [sidestore.io](https://sidestore.io) in **Safari on your iPhone** → tap **Install SideStore**.
+2. Go to **Settings → General → VPN & Device Management** → trust the SideStore profile.
+3. Open **SideStore app** → sign in with your Apple ID (free account works).
+4. Return to the [download page](https://viewverse.pages.dev/download) → tap **Download IPA** → when download finishes, tap the file → **Open in SideStore**.
+5. SideStore installs the app → find **ViewVerse** on your Home Screen.
+
+> Free Apple ID: app expires in 7 days. Open SideStore once a week to auto-refresh.
+
 ## Tech Overview
 
 | Thing      | What it is                                                                                                                                                       |

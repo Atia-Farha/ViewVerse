@@ -24,3 +24,5 @@ logs
 # Capacitor native projects (generated in CI)
 android/
 ios/
+
+release.keystore
